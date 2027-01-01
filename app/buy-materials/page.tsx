@@ -1,3 +1,4 @@
+import { FilterableTable } from "@/components/filterable-table";
 import { formatKg, formatNumber } from "@/lib/format";
 import { getBuyMaterialRows } from "@/lib/queries";
 
@@ -16,39 +17,41 @@ export default async function BuyMaterialsPage() {
         </div>
       </div>
       <section className="grid-stats">
-        <article className="card">
+        <article className="card stat-card gold">
           <div className="stat-label">Products to buy for</div>
           <div className="stat-value">{formatNumber(rows.length)}</div>
         </article>
-        <article className="card">
+        <article className="card stat-card">
           <div className="stat-label">Estimated kg</div>
           <div className="stat-value">{formatKg(estimatedKg)}</div>
         </article>
       </section>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Order</th>
-              <th>Pack size</th>
-              <th className="num">Still to produce</th>
-              <th className="num">Estimated kg</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={`${row.orderType}-${row.productName}`}>
-                <td>{row.productName}</td>
-                <td>{row.orderType === "korean" ? "Korean Order" : "Dabulla Veggies"}</td>
-                <td>{row.packSizeLabel ?? "—"}</td>
-                <td className="num">{formatNumber(row.remainingPacks)}</td>
-                <td className="num">{formatKg(row.estimatedKg)}</td>
+      <FilterableTable placeholder="Search buy list">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Order</th>
+                <th>Pack size</th>
+                <th className="num">Still to produce</th>
+                <th className="num">Estimated kg</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={`${row.orderType}-${row.productName}`}>
+                  <td>{row.productName}</td>
+                  <td>{row.orderType === "korean" ? "Korean Order" : "Dabulla Veggies"}</td>
+                  <td>{row.packSizeLabel ?? "—"}</td>
+                  <td className="num">{formatNumber(row.remainingPacks)}</td>
+                  <td className="num">{formatKg(row.estimatedKg)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </FilterableTable>
     </>
   );
 }

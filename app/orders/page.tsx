@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ProgressBar } from "@/components/progress-bar";
 import { SectionNav } from "@/components/section-nav";
-import { formatNumber, formatPct } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { getOrderLines } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -44,12 +45,12 @@ export default async function OrdersPage() {
           const moq = card.rows.reduce((sum, row) => sum + row.moq, 0);
           const production = card.rows.reduce((sum, row) => sum + row.production, 0);
           return (
-            <article className="card" key={card.href}>
-              <h3 style={{ marginTop: 0 }}>{card.title}</h3>
+            <article className="card order-card" key={card.href}>
+              <h3>{card.title}</h3>
               <p className="muted">{card.rows.length} products</p>
               <p>MOQ {formatNumber(moq)}</p>
               <p>Produced {formatNumber(production)}</p>
-              <p>Complete {formatPct(moq ? production / moq : 0)}</p>
+              <ProgressBar value={moq ? production / moq : 0} />
               <Link className="btn" href={card.href}>
                 Open {card.title}
               </Link>

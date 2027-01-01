@@ -17,7 +17,9 @@ export function LoadForm({ products }: { products: ProductOption[] }) {
   );
 
   return (
-    <form action={saveLoad} className="card" style={{ marginBottom: 16 }}>
+    <form action={saveLoad} className="card form-card">
+      <h3>Record a load</h3>
+      <p className="muted">Pack count is cartons loaded × packs per carton.</p>
       <div className="form-grid">
         <div className="field">
           <label>Date</label>

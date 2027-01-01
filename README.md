@@ -2,7 +2,7 @@
 
 A new production management system for Nexa Food, built from `Nexa food (4).xlsx`.
 
-It replaces the workbook with live screens for:
+The interface uses a dark Nexa Food menu and a light operations workspace. It replaces the workbook with live screens for:
 
 - Korean Order and Dabulla Veggies carton plans
 - Production logging, including labelled / unlabelled packs, finished kg, and wastage

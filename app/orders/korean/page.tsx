@@ -16,7 +16,7 @@ export default async function KoreanOrderPage() {
           { href: "/orders/dabulla", label: "Dabulla Veggies" },
         ]}
       />
-    <OrderBoard
+      <OrderBoard
       title="Korean Order"
       subtitle="Carton plan, MOQ, and production against the Korean frozen line."
       orderType="korean"
