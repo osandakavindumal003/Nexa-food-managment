@@ -87,7 +87,7 @@ export default async function DashboardPage() {
             <p>Products still short of MOQ.</p>
           </div>
           <Link className="btn secondary" href="/reports">
-            Open production report
+            Open reports
           </Link>
         </div>
         <div className="table-wrap">

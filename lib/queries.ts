@@ -253,6 +253,65 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   };
 }
 
+export async function getRawMaterialRows() {
+  const production = await getProductionEntries();
+  const byProduct = new Map<
+    string,
+    { productName: string; rawKg: number; finishedKg: number; wastageKg: number; batches: number }
+  >();
+  for (const entry of production) {
+    const current = byProduct.get(entry.productName) ?? {
+      productName: entry.productName,
+      rawKg: 0,
+      finishedKg: 0,
+      wastageKg: 0,
+      batches: 0,
+    };
+    current.rawKg += entry.rawMaterialsKg ?? 0;
+    current.finishedKg += entry.productionKg ?? 0;
+    current.wastageKg += entry.wastageKg ?? 0;
+    current.batches += 1;
+    byProduct.set(entry.productName, current);
+  }
+  return [...byProduct.values()].sort((a, b) => b.rawKg - a.rawKg || a.productName.localeCompare(b.productName));
+}
+
+export async function getBuyMaterialRows() {
+  const orders = await getOrderLines();
+  return orders
+    .filter((order) => order.remaining > 0)
+    .map((order) => ({
+      productName: order.productName,
+      orderType: order.orderType,
+      packSizeLabel: order.packSizeLabel,
+      remainingPacks: order.remaining,
+      estimatedKg:
+        order.packSizeG == null ? null : (Math.max(order.remaining, 0) * order.packSizeG) / 1000,
+    }))
+    .sort((a, b) => (b.estimatedKg ?? 0) - (a.estimatedKg ?? 0));
+}
+
+export async function getFinishedGoodsRows() {
+  const [orders, loads] = await Promise.all([getOrderLines(), getLoadEntries()]);
+  return orders.map((order) => {
+    const loaded = loads
+      .filter(
+        (load) =>
+          trimName(load.productName) === trimName(order.productName) &&
+          (load.packSizeLabel ?? "") === (order.packSizeLabel ?? ""),
+      )
+      .reduce((sum, load) => sum + load.loadPacks, 0);
+    return {
+      productName: order.productName,
+      orderType: order.orderType,
+      packSizeLabel: order.packSizeLabel,
+      produced: order.production,
+      loaded: order.orderType === "dabulla" ? loaded : 0,
+      onHand: order.production - (order.orderType === "dabulla" ? loaded : 0),
+    };
+  });
+}
+
 export async function getProductOptions(): Promise<
   { orderType: OrderType; productName: string; packSizeG: number | null; packSizeLabel: string | null; packsPerCarton: number }[]
 > {

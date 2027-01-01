@@ -1,4 +1,5 @@
 import { ProgressBar } from "@/components/progress-bar";
+import { SectionNav } from "@/components/section-nav";
 import { formatNumber, formatPct } from "@/lib/format";
 import { getDispatchRows } from "@/lib/queries";
 
@@ -26,6 +27,13 @@ export default async function DispatchPage() {
           <p>Dabulla order cartons against loads already sent out.</p>
         </div>
       </div>
+      <SectionNav
+        current="/dispatch"
+        items={[
+          { href: "/dispatch", label: "Dispatch" },
+          { href: "/loads", label: "Load records" },
+        ]}
+      />
       <div className="table-wrap">
         <table>
           <thead>

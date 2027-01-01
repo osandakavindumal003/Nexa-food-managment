@@ -1,5 +1,6 @@
 import { deleteLoad } from "@/app/actions";
 import { LoadForm } from "@/components/load-form";
+import { SectionNav } from "@/components/section-nav";
 import { formatDate, formatNumber } from "@/lib/format";
 import { getLoadEntries, getOrderLines } from "@/lib/queries";
 
@@ -27,6 +28,13 @@ export default async function LoadsPage() {
           <p>Cartons loaded for Dabulla dispatch. Pack count is cartons × packs per carton.</p>
         </div>
       </div>
+      <SectionNav
+        current="/loads"
+        items={[
+          { href: "/dispatch", label: "Dispatch" },
+          { href: "/loads", label: "Load records" },
+        ]}
+      />
       <LoadForm
         products={orders.map((order) => ({
           productName: order.productName,

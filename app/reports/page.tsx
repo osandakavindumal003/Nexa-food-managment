@@ -1,4 +1,5 @@
 import { ProgressBar } from "@/components/progress-bar";
+import { SectionNav } from "@/components/section-nav";
 import { formatNumber, formatPct, formatRs } from "@/lib/format";
 import { getOrderLines } from "@/lib/queries";
 
@@ -21,10 +22,17 @@ export default async function ProductionReportPage() {
     <>
       <div className="page-head">
         <div>
-          <h2>Production report</h2>
+          <h2>Reports</h2>
           <p>MOQ from both orders, production matched by product and pack size.</p>
         </div>
       </div>
+      <SectionNav
+        current="/reports"
+        items={[
+          { href: "/reports", label: "Production report" },
+          { href: "/daily", label: "Daily report" },
+        ]}
+      />
       <div className="table-wrap">
         <table>
           <thead>

@@ -1,3 +1,4 @@
+import { SectionNav } from "@/components/section-nav";
 import { formatDate, formatNumber } from "@/lib/format";
 import { getDailyReport } from "@/lib/queries";
 
@@ -14,6 +15,13 @@ export default async function DailyReportPage() {
           <p>Pack counts by date and product, rolled up from the production log.</p>
         </div>
       </div>
+      <SectionNav
+        current="/daily"
+        items={[
+          { href: "/reports", label: "Production report" },
+          { href: "/daily", label: "Daily report" },
+        ]}
+      />
       <div className="table-wrap">
         <table>
           <thead>
