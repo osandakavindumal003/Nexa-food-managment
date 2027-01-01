@@ -19,25 +19,28 @@ export default async function DashboardPage() {
           <h2>Factory dashboard</h2>
           <p>Live order, production, and dispatch position from the Nexa workbook.</p>
         </div>
+        <Link className="btn" href="/production">
+          Record production
+        </Link>
       </div>
 
       <section className="grid-stats">
-        <article className="card">
+        <article className="card stat-card blue">
           <div className="stat-label">Total MOQ</div>
           <div className="stat-value">{formatNumber(stats.totalMoq)}</div>
           <div className="stat-note">Korean {formatNumber(stats.koreanMoq)} · Dabulla {formatNumber(stats.dabullaMoq)}</div>
         </article>
-        <article className="card">
+        <article className="card stat-card">
           <div className="stat-label">Produced</div>
           <div className="stat-value">{formatNumber(stats.totalProduction)}</div>
           <div className="stat-note">{formatPct(stats.percentage)} of combined MOQ</div>
         </article>
-        <article className="card">
+        <article className="card stat-card gold">
           <div className="stat-label">Still to produce</div>
           <div className="stat-value">{formatNumber(stats.remaining)}</div>
           <div className="stat-note">{stats.productsBehind} products behind · {stats.productsComplete} complete</div>
         </article>
-        <article className="card">
+        <article className="card stat-card navy">
           <div className="stat-label">Paid</div>
           <div className="stat-value">{formatRs(stats.paidRs)}</div>
           <div className="stat-note">Recorded against Dabulla Peni boondi</div>
@@ -46,7 +49,7 @@ export default async function DashboardPage() {
 
       <section className="two-col">
         <article className="card">
-          <h3 style={{ marginTop: 0 }}>Order progress</h3>
+          <h3>Order progress</h3>
           <div className="progress-list">
             <div>
               <div className="progress-row">
@@ -72,11 +75,29 @@ export default async function DashboardPage() {
           </div>
         </article>
         <article className="card">
-          <h3 style={{ marginTop: 0 }}>Yield</h3>
-          <p className="muted">Labelled packs {formatNumber(stats.withLabel)} · Unlabelled {formatNumber(stats.withoutLabel)}</p>
-          <p>Raw materials: {formatKg(stats.rawMaterialsKg)}</p>
-          <p>Finished weight: {formatKg(stats.productionKg)}</p>
-          <p>Wastage: {formatKg(stats.wastageKg)}</p>
+          <h3>Yield</h3>
+          <div className="yield-grid">
+            <div className="yield-item">
+              <span className="muted">Labelled packs</span>
+              <strong>{formatNumber(stats.withLabel)}</strong>
+            </div>
+            <div className="yield-item">
+              <span className="muted">Unlabelled</span>
+              <strong>{formatNumber(stats.withoutLabel)}</strong>
+            </div>
+            <div className="yield-item">
+              <span className="muted">Raw materials</span>
+              <strong>{formatKg(stats.rawMaterialsKg)}</strong>
+            </div>
+            <div className="yield-item">
+              <span className="muted">Finished weight</span>
+              <strong>{formatKg(stats.productionKg)}</strong>
+            </div>
+            <div className="yield-item">
+              <span className="muted">Wastage</span>
+              <strong>{formatKg(stats.wastageKg)}</strong>
+            </div>
+          </div>
         </article>
       </section>
 

@@ -32,9 +32,10 @@ export function ProductionForm({ products }: { products: ProductOption[] }) {
         await saveProduction(formData);
         resetForm();
       }}
-      className="card"
-      style={{ marginBottom: 16 }}
+      className="card form-card"
     >
+      <h3>Record production</h3>
+      <p className="muted">Add a packing batch. Finished kg and wastage are calculated after save.</p>
       <div className="form-grid">
         <div className="field">
           <label>Date</label>

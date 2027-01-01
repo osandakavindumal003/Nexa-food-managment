@@ -1,4 +1,5 @@
 import { deleteProduction } from "@/app/actions";
+import { FilterableTable } from "@/components/filterable-table";
 import { ProductionForm } from "@/components/production-form";
 import { formatDate, formatKg, formatNumber } from "@/lib/format";
 import { getProductOptions, getProductionEntries } from "@/lib/queries";
@@ -32,73 +33,75 @@ export default async function ProductionPage() {
         </div>
       </div>
       <ProductionForm products={products} />
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Order type</th>
-              <th>Product</th>
-              <th className="num">Pack size (g)</th>
-              <th className="num">With label</th>
-              <th className="num">Without label</th>
-              <th className="num">Total count</th>
-              <th>On / Off</th>
-              <th className="num">Raw materials</th>
-              <th className="num">Production kg</th>
-              <th className="num">Wastage kg</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
-                <td>{formatDate(row.producedOn)}</td>
-                <td>{row.orderType === "korean" ? "Korean Order" : "Dabulla Veggies"}</td>
-                <td>{row.productName}</td>
-                <td className="num">{row.packSizeG ?? "—"}</td>
-                <td className="num">{formatNumber(row.withLabel)}</td>
-                <td className="num">{formatNumber(row.withoutLabel)}</td>
-                <td className="num">{formatNumber(row.totalCount)}</td>
-                <td>
-                  {row.lineStatus ? (
-                    <span className={`pill${row.lineStatus === "on" ? "" : " off"}`}>
-                      {row.lineStatus.toUpperCase()}
-                    </span>
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td className="num">{formatKg(row.rawMaterialsKg)}</td>
-                <td className="num">{formatKg(row.productionKg)}</td>
-                <td className="num">{formatKg(row.wastageKg)}</td>
-                <td>
-                  <form action={deleteProduction}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <button className="btn danger" type="submit">
-                      Delete
-                    </button>
-                  </form>
-                </td>
+      <FilterableTable placeholder="Search production">
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th></th>
+                <th>Order type</th>
+                <th>Product</th>
+                <th className="num">Pack g</th>
+                <th className="num">Labelled</th>
+                <th className="num">Unlabelled</th>
+                <th className="num">Total</th>
+                <th>On / Off</th>
+                <th className="num">Raw kg</th>
+                <th className="num">Finished kg</th>
+                <th className="num">Wastage</th>
               </tr>
-            ))}
-            <tr className="total">
-              <td>Total</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td className="num">{formatNumber(totals.withLabel)}</td>
-              <td className="num">{formatNumber(totals.withoutLabel)}</td>
-              <td className="num">{formatNumber(totals.total)}</td>
-              <td></td>
-              <td className="num">{formatKg(totals.raw)}</td>
-              <td className="num">{formatKg(totals.kg)}</td>
-              <td className="num">{formatKg(totals.wastage)}</td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <td>{formatDate(row.producedOn)}</td>
+                  <td>
+                    <form action={deleteProduction}>
+                      <input type="hidden" name="id" value={row.id} />
+                      <button className="btn danger" type="submit">
+                        Delete
+                      </button>
+                    </form>
+                  </td>
+                  <td>{row.orderType === "korean" ? "Korean Order" : "Dabulla Veggies"}</td>
+                  <td>{row.productName}</td>
+                  <td className="num">{row.packSizeG ?? "—"}</td>
+                  <td className="num">{formatNumber(row.withLabel)}</td>
+                  <td className="num">{formatNumber(row.withoutLabel)}</td>
+                  <td className="num">{formatNumber(row.totalCount)}</td>
+                  <td>
+                    {row.lineStatus ? (
+                      <span className={`pill${row.lineStatus === "on" ? "" : " off"}`}>
+                        {row.lineStatus.toUpperCase()}
+                      </span>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="num">{formatKg(row.rawMaterialsKg)}</td>
+                  <td className="num">{formatKg(row.productionKg)}</td>
+                  <td className="num">{formatKg(row.wastageKg)}</td>
+                </tr>
+              ))}
+              <tr className="total">
+                <td>Total</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td className="num">{formatNumber(totals.withLabel)}</td>
+                <td className="num">{formatNumber(totals.withoutLabel)}</td>
+                <td className="num">{formatNumber(totals.total)}</td>
+                <td></td>
+                <td className="num">{formatKg(totals.raw)}</td>
+                <td className="num">{formatKg(totals.kg)}</td>
+                <td className="num">{formatKg(totals.wastage)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </FilterableTable>
     </>
   );
 }

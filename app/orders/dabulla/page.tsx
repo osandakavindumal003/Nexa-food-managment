@@ -16,7 +16,7 @@ export default async function DabullaOrderPage() {
           { href: "/orders/dabulla", label: "Dabulla Veggies" },
         ]}
       />
-    <OrderBoard
+      <OrderBoard
       title="Dabulla Veggies"
       subtitle="Carton plan, MOQ, and production against the Dabulla vegetable line."
       orderType="dabulla"
