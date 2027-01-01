@@ -1,0 +1,90 @@
+insert into order_lines (order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, paid_rs, sort_order)
+select * from (values
+  ('korean', 'Frozen Jack (madulu)', '350g', 350, 40, 50, 0, 1),
+  ('korean', 'Frozen Tender Jackfruit', '350g', 350, 40, 100, 0, 2),
+  ('korean', 'Frozen Cassava', '700g', 700, 20, 250, 0, 3),
+  ('korean', 'Frozen Cooking Mango', '350g', 350, 40, 10, 0, 4),
+  ('korean', 'Frozen Amberlla', '350g', 350, 40, 10, 0, 5),
+  ('korean', 'Frozen Curry Leaves', '50g', 50, 120, 20, 0, 6),
+  ('korean', 'Frozen Grated Coconut', '250g', 250, 30, 17, 0, 7),
+  ('dabulla', 'Winged Bean', '350g', 350, 20, 40, 0, 1),
+  ('dabulla', 'Cassava', '1000g', 1000, 12, 40, 0, 2),
+  ('dabulla', 'Cooking Melon', '500g', 500, 25, 30, 0, 3),
+  ('dabulla', 'Kandakola', '20 pcs', 100, 20, 20, 0, 4),
+  ('dabulla', 'Cooking Melon 1000g', '1000g', 1000, 14, 30, 0, 5),
+  ('dabulla', 'Lasia Leaves', '400g', 400, 20, 15, 0, 6),
+  ('dabulla', 'Jack Fruit without seed', '1000g', 1000, 14, 60, 0, 7),
+  ('dabulla', 'Amberalla', '1000g', 1000, 14, 25, 0, 8),
+  ('dabulla', 'Green Milkweed Climber', '200g', 200, 20, 30, 0, 9),
+  ('dabulla', 'Small Eggplant', '350g', 350, 25, 25, 0, 10),
+  ('dabulla', 'Peni boondi', '300g', 300, 25, 25, 174000, 11),
+  ('dabulla', 'Jack Fruit with seed', '500g', 500, 25, 60, 0, 12),
+  ('dabulla', 'Ash plantain', '350g', 350, 25, 10, 0, 13),
+  ('dabulla', 'Curry Leaves', '200g', 200, 20, 20, 0, 14),
+  ('dabulla', 'Green Chilli', '300g', 300, 25, 25, 0, 15),
+  ('dabulla', 'Red Shallots', '400g', 400, 15, 20, 0, 16),
+  ('dabulla', 'Wild Chilli', '200g', 200, 15, 50, 0, 17),
+  ('dabulla', 'Turkey Berry', '400g', 400, 15, 50, 0, 18),
+  ('dabulla', 'Lasia root', '400g', 400, 25, 20, 0, 19),
+  ('dabulla', 'Kalu dodol', '400 g', 400, 25, 10, 0, 20),
+  ('dabulla', 'Puhul dosi', '200g', 250, 30, 20, 0, 21),
+  ('dabulla', 'fish Rolls 8pcs/box', null, null, 12, 20, 0, 22),
+  ('dabulla', 'Fish cutlets', null, null, 12, 25, 0, 23),
+  ('dabulla', 'Roast Pan 6pcs/bundles', null, null, 6, 20, 0, 24)
+) as seed(order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, paid_rs, sort_order)
+where not exists (select 1 from order_lines);
+
+insert into production_entries (produced_on, order_type, product_name, pack_size_g, with_label, without_label, line_status, raw_materials_kg)
+select * from (values
+  ('2026-10-27'::date, 'korean', 'Frozen Tender Jackfruit', 350, 270, 0, null, null),
+  ('2026-10-29'::date, 'korean', 'Frozen Jack (madulu)', 350, 237, 0, null, null),
+  ('2026-11-02'::date, 'korean', 'Frozen Jack (madulu)', 350, 169, 0, null, null),
+  ('2026-11-05'::date, 'korean', 'Frozen Tender Jackfruit', 350, 0, 199, 'on', 156),
+  ('2026-11-05'::date, 'dabulla', 'Amberalla', 1000, 125, 0, 'on', 161),
+  ('2026-11-06'::date, 'dabulla', 'Amberalla', 1000, 19, 0, null, null),
+  ('2026-11-09'::date, 'dabulla', 'Kandakola', 100, 43, 0, null, null),
+  ('2026-11-10'::date, 'dabulla', 'Kandakola', 100, 53, 0, null, null),
+  ('2026-11-11'::date, 'dabulla', 'Lasia Leaves', 400, 40, 46, 'on', null),
+  ('2026-11-11'::date, 'dabulla', 'Green Milkweed Climber', 200, 40, 0, 'on', null),
+  ('2026-11-12'::date, 'dabulla', 'Kandakola', 100, 0, 22, null, null),
+  ('2026-11-13'::date, 'dabulla', 'Kandakola', 100, 0, 45, 'on', null),
+  ('2026-11-13'::date, 'dabulla', 'Winged Bean', 350, 218, 368, 'on', 205),
+  ('2026-11-14'::date, 'dabulla', 'Kandakola', 100, 15, 0, null, null),
+  ('2026-11-16'::date, 'dabulla', 'Kandakola', 100, 64, 0, null, null),
+  ('2026-11-16'::date, 'korean', 'Frozen Jack (madulu)', 350, 7, 0, null, null),
+  ('2026-11-18'::date, 'dabulla', 'Kandakola', 100, 58, 0, null, null),
+  ('2026-11-19'::date, 'korean', 'Frozen Jack (madulu)', 350, 412, 0, null, null),
+  ('2026-11-21'::date, 'dabulla', 'Cooking Melon', 500, 700, 0, null, null),
+  ('2026-11-21'::date, 'dabulla', 'Kandakola', 100, 65, 0, null, null),
+  ('2026-11-23'::date, 'dabulla', 'Kandakola', 100, 34, 0, 'on', null),
+  ('2026-11-23'::date, 'dabulla', 'Green Milkweed Climber', 200, 19, 0, 'on', null),
+  ('2026-11-23'::date, 'dabulla', 'Cooking Melon', 500, 56, 0, 'on', null),
+  ('2026-11-23'::date, 'dabulla', 'Cooking Melon 1000g', 1000, 122, 0, 'on', null),
+  ('2026-11-30'::date, 'dabulla', 'Cooking Melon 1000g', 1000, 221, 0, 'on', null),
+  ('2026-12-01'::date, 'dabulla', 'Cassava', 1000, 297, 0, 'on', null),
+  ('2026-12-01'::date, 'dabulla', 'Jack Fruit without seed', 1000, 181, 0, 'on', null),
+  ('2026-12-01'::date, 'dabulla', 'Jack Fruit without seed', 400, 1, 0, 'on', null),
+  ('2026-12-02'::date, 'dabulla', 'Jack Fruit without seed', 1000, 37, 0, 'on', null),
+  ('2026-12-02'::date, 'dabulla', 'Cassava', 1000, 189, 0, 'on', null),
+  ('2026-12-02'::date, 'korean', 'Frozen Cassava', 700, 691, 0, 'on', null),
+  ('2026-12-03'::date, 'dabulla', 'Winged Bean', 350, 293, 0, 'on', null),
+  ('2026-12-03'::date, 'dabulla', 'Lasia Leaves', 400, 54, 0, 'on', null),
+  ('2026-12-03'::date, 'dabulla', 'Cooking Melon 1000g', 1000, 69, 0, 'on', null),
+  ('2026-12-05'::date, 'dabulla', 'Small Eggplant', 350, 20, 0, 'on', null),
+  ('2026-12-05'::date, 'dabulla', 'Peni boondi', 300, 0, 148, 'on', null),
+  ('2026-12-05'::date, 'dabulla', 'Jack Fruit without seed', 1000, 165, 0, 'on', null),
+  ('2026-12-05'::date, 'dabulla', 'Green Milkweed Climber', 200, 25, 0, 'on', null)
+) as seed(produced_on, order_type, product_name, pack_size_g, with_label, without_label, line_status, raw_materials_kg)
+where not exists (select 1 from production_entries);
+
+insert into load_entries (product_name, pack_size_label, packs_per_carton, cartons)
+select * from (values
+  ('Jack Fruit without seed', '1000g', 14, 20),
+  ('Jack Fruit without seed', '1000g', 14, 20),
+  ('Jack Fruit without seed', '1000g', 14, 20),
+  ('Jack Fruit without seed', '1000g', 14, 20),
+  ('Cooking Melon 1000g', '1000g', 14, 30),
+  ('Cooking Melon 1000g', '1000g', 14, 30),
+  ('Cooking Melon 1000g', '1000g', 14, 30)
+) as seed(product_name, pack_size_label, packs_per_carton, cartons)
+where not exists (select 1 from load_entries);
