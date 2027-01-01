@@ -9,12 +9,14 @@ import {
   DashboardIcon,
   DispatchIcon,
   FinishedGoodsIcon,
+  HistoryIcon,
   OrdersIcon,
   ProductionIcon,
   RawMaterialsIcon,
   ReportsIcon,
   SettingsIcon,
 } from "@/components/nav-icons";
+import { readHiddenTabs } from "@/lib/menu";
 
 const links = [
   { href: "/", label: "Dashboard", icon: DashboardIcon, match: (path: string) => path === "/" },
@@ -34,13 +36,13 @@ const links = [
     href: "/raw-materials",
     label: "Raw Materials",
     icon: RawMaterialsIcon,
-    match: (path: string) => path.startsWith("/raw-materials"),
+    match: (path: string) => path === "/raw-materials",
   },
   {
-    href: "/buy-materials",
+    href: "/raw-materials/buy-materials",
     label: "Buy Materials",
     icon: BuyMaterialsIcon,
-    match: (path: string) => path.startsWith("/buy-materials"),
+    match: (path: string) => path.startsWith("/raw-materials/buy-materials"),
   },
   {
     href: "/finished-goods",
@@ -52,42 +54,38 @@ const links = [
     href: "/dispatch",
     label: "Dispatch",
     icon: DispatchIcon,
-    match: (path: string) => path.startsWith("/dispatch") || path.startsWith("/loads"),
+    match: (path: string) => path.startsWith("/dispatch"),
+  },
+  {
+    href: "/history",
+    label: "Order History",
+    icon: HistoryIcon,
+    match: (path: string) => path.startsWith("/history"),
   },
   {
     href: "/reports",
     label: "Reports",
     icon: ReportsIcon,
-    match: (path: string) => path.startsWith("/reports") || path.startsWith("/daily"),
+    match: (path: string) => path.startsWith("/reports"),
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: SettingsIcon,
+    match: (path: string) => path.startsWith("/settings"),
   },
 ];
-
-function pageTitle(path: string) {
-  if (path === "/") return "Dashboard";
-  if (path.startsWith("/orders/korean")) return "Korean Order";
-  if (path.startsWith("/orders/dabulla")) return "Dabulla Veggies";
-  if (path.startsWith("/orders")) return "Orders";
-  if (path.startsWith("/production")) return "Production";
-  if (path.startsWith("/raw-materials")) return "Raw Materials";
-  if (path.startsWith("/buy-materials")) return "Buy Materials";
-  if (path.startsWith("/finished-goods")) return "Finished Goods";
-  if (path.startsWith("/loads")) return "Load records";
-  if (path.startsWith("/dispatch")) return "Dispatch";
-  if (path.startsWith("/daily")) return "Daily report";
-  if (path.startsWith("/reports")) return "Reports";
-  if (path.startsWith("/settings")) return "Settings";
-  return "Nexa Food";
-}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const [hidden, setHidden] = useState<string[]>([]);
   const sidebarRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 980px)");
+    const media = window.matchMedia("(max-width: 1023px)");
     const update = () => {
       setMobile(media.matches);
       if (!media.matches) setOpen(false);
@@ -95,6 +93,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setHidden(readHiddenTabs());
+    sync();
+    window.addEventListener("nexa-menu", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("nexa-menu", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -129,9 +138,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [open, mobile]);
 
   const drawerHidden = mobile && !open;
+  const visibleLinks = links.filter(
+    (link) => link.href === "/settings" || !hidden.includes(link.href),
+  );
 
   return (
     <div className={`shell${open ? " nav-open" : ""}`}>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
       <button
         className="nav-backdrop"
         type="button"
@@ -153,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="menu-label">Menu</div>
         <nav className="nav">
-          {links.map((link) => {
+          {visibleLinks.map((link) => {
             const Icon = link.icon;
             const active = link.match(pathname);
             return (
@@ -170,15 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <Link
-          href="/settings"
-          className={`settings-link${pathname.startsWith("/settings") ? " active" : ""}`}
-          aria-current={pathname.startsWith("/settings") ? "page" : undefined}
-          onClick={() => setOpen(false)}
-        >
-          <SettingsIcon className="nav-icon" />
-          <span>Settings</span>
-        </Link>
+        <p className="sidebar-foot">Production floor · Linked orders</p>
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -204,12 +211,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <div>
-            <p className="topbar-kicker">Factory operations</p>
-            <p className="topbar-title">{pageTitle(pathname)}</p>
-          </div>
+          <BrandMark />
+          <p className="topbar-title">Nexa Food</p>
         </header>
-        <main className="main" inert={mobile && open}>
+        <main className="main" id="content" inert={mobile && open}>
           {children}
         </main>
       </div>

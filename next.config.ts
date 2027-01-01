@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  async redirects() {
+    return [
+      { source: "/buy-materials", destination: "/raw-materials/buy-materials", permanent: false },
+      { source: "/loads", destination: "/dispatch", permanent: false },
+      { source: "/daily", destination: "/reports", permanent: false },
+    ];
+  },
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
   turbopack: {
     rules: {

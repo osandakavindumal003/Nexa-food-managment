@@ -60,3 +60,52 @@ export function productionKg(packSizeG: number | null, totalCount: number): numb
 export function trimName(value: string): string {
   return value.replace(/\s+/g, " ").trim();
 }
+
+export function parsePackGrams(label: string | null): number | null {
+  if (!label) return null;
+  const match = label.replace(",", "").match(/(\d+(?:\.\d+)?)\s*g\b/i);
+  return match ? Number(match[1]) : null;
+}
+
+export function greeting(now = new Date()): string {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Colombo",
+      hour: "numeric",
+      hour12: false,
+    }).format(now),
+  );
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+export function countdown(dispatchOn: string | null) {
+  if (!dispatchOn) return null;
+  const end = new Date(`${dispatchOn}T23:59:59+05:30`);
+  const diff = end.getTime() - Date.now();
+  const overdue = diff < 0;
+  const abs = Math.abs(diff);
+  return {
+    overdue,
+    days: Math.floor(abs / 86_400_000),
+    hours: Math.floor((abs % 86_400_000) / 3_600_000),
+  };
+}
+
+export function formatClock(totalSeconds: number) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+  return {
+    hours: String(hours).padStart(2, "0"),
+    minutes: String(minutes).padStart(2, "0"),
+    seconds: String(rest).padStart(2, "0"),
+  };
+}
+
+export function needKg(packs: number, packSizeG: number | null): number | null {
+  if (packSizeG == null) return null;
+  return (packs * packSizeG) / 1000;
+}

@@ -49,6 +49,8 @@ type LoadRow = {
   pack_size_label: string | null;
   packs_per_carton: number;
   cartons: number;
+  order_id: string | null;
+  carton_size: string | null;
 };
 
 function samePack(a: number | null, b: number | null): boolean {
@@ -105,6 +107,8 @@ function mapLoad(row: LoadRow): LoadEntry {
     packsPerCarton,
     cartons,
     loadPacks: packsPerCarton * cartons,
+    orderId: row.order_id,
+    cartonSize: row.carton_size,
   };
 }
 
@@ -119,7 +123,7 @@ export async function getProductionEntries(): Promise<ProductionEntry[]> {
 
 export async function getLoadEntries(): Promise<LoadEntry[]> {
   const rows = await sql<LoadRow>(
-    `select id, loaded_on, product_name, pack_size_label, packs_per_carton, cartons
+    `select id, loaded_on, product_name, pack_size_label, packs_per_carton, cartons, order_id, carton_size
      from load_entries
      order by id desc`,
   );
@@ -164,9 +168,9 @@ export async function getOrderLines(orderType?: OrderType): Promise<OrderLine[]>
   });
 }
 
-export async function getDispatchRows(): Promise<DispatchRow[]> {
-  const orders = await getOrderLines("dabulla");
-  const loads = await getLoadEntries();
+export async function getDispatchRows(orderId = "dabulla"): Promise<DispatchRow[]> {
+  const orders = await getOrderLines(orderId);
+  const loads = (await getLoadEntries()).filter((load) => (load.orderId ?? "dabulla") === orderId);
   return orders.map((order) => {
     const matching = loads.filter(
       (load) =>
@@ -229,8 +233,8 @@ export async function getDashboardStats(): Promise<DashboardStats> {
   const koreanProduction = korean.reduce((sum, row) => sum + row.production, 0);
   const dabullaMoq = dabulla.reduce((sum, row) => sum + row.moq, 0);
   const dabullaProduction = dabulla.reduce((sum, row) => sum + row.production, 0);
-  const totalMoq = koreanMoq + dabullaMoq;
-  const totalProduction = koreanProduction + dabullaProduction;
+  const totalMoq = orders.reduce((sum, row) => sum + row.moq, 0);
+  const totalProduction = orders.reduce((sum, row) => sum + row.production, 0);
   const loadPacks = loads.reduce((sum, row) => sum + row.loadPacks, 0);
   return {
     koreanMoq,
@@ -313,6 +317,117 @@ export async function getFinishedGoodsRows() {
   });
 }
 
+export async function getOrders(): Promise<import("@/lib/types").OrderRecord[]> {
+  const rows = await sql<{
+    id: string;
+    name: string;
+    code: string;
+    status: string;
+    dispatch_on: string | Date | null;
+  }>(
+    `select id, name, code, status, dispatch_on from orders
+     order by case when id = 'korean' then 0 when id = 'dabulla' then 1 else 2 end, name`,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    code: row.code,
+    status: (["planned", "operating", "completed", "cancelled"].includes(row.status)
+      ? row.status
+      : "operating") as import("@/lib/types").OrderStatus,
+    dispatchOn: row.dispatch_on ? dateOnly(row.dispatch_on) : null,
+  }));
+}
+
+export async function getOrder(id: string) {
+  const orders = await getOrders();
+  return orders.find((order) => order.id === id) ?? null;
+}
+
+export async function getPurchases(): Promise<import("@/lib/types").Purchase[]> {
+  const rows = await sql<{
+    id: number;
+    purchased_on: string | Date;
+    order_id: string | null;
+    product_name: string | null;
+    material: string;
+    quantity: string | number;
+    unit: string | null;
+    unit_cost: string | number;
+    transport: string | number;
+    payment_status: string;
+    supplier: string | null;
+    reference: string | null;
+    notes: string | null;
+  }>(`select * from purchases order by purchased_on desc, id desc`);
+  return rows.map((row) => {
+    const quantity = num(row.quantity);
+    const unitCost = num(row.unit_cost);
+    const transport = num(row.transport);
+    return {
+      id: row.id,
+      purchasedOn: dateOnly(row.purchased_on),
+      orderId: row.order_id,
+      productName: row.product_name,
+      material: row.material,
+      quantity,
+      unit: row.unit,
+      unitCost,
+      transport,
+      paymentStatus: row.payment_status,
+      supplier: row.supplier,
+      reference: row.reference,
+      notes: row.notes,
+      totalCost: quantity * unitCost + transport,
+    };
+  });
+}
+
+export async function getHistory(): Promise<import("@/lib/types").HistoryRow[]> {
+  const rows = await sql<{
+    id: number;
+    order_id: string;
+    order_name: string;
+    dispatch_on: string | Date | null;
+    status: string;
+    loading_seconds: number;
+    created_at: string | Date;
+  }>(
+    `select id, order_id, order_name, dispatch_on, status, loading_seconds, created_at
+     from order_history
+     order by id desc`,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    orderId: row.order_id,
+    orderName: row.order_name,
+    dispatchOn: row.dispatch_on ? dateOnly(row.dispatch_on) : null,
+    status: row.status,
+    loadingSeconds: num(row.loading_seconds),
+    createdAt: String(row.created_at),
+  }));
+}
+
+export async function getHistorySnapshot(id: number) {
+  const rows = await sql<{ snapshot: unknown }>(
+    `select snapshot from order_history where id = $1`,
+    [id],
+  );
+  return rows[0]?.snapshot ?? null;
+}
+
+export async function getDispatchSession(orderId: string) {
+  const rows = await sql<{
+    running: boolean;
+    started_at: string | Date | null;
+    elapsed_seconds: number;
+  }>(
+    `select running, started_at, elapsed_seconds from dispatch_sessions where order_id = $1`,
+    [orderId],
+  );
+  return rows[0] ?? { running: false, started_at: null, elapsed_seconds: 0 };
+}
+
 export async function getOrderSchedules(): Promise<OrderSchedule[]> {
   const rows = await sql<{
     order_type: OrderType;
@@ -328,6 +443,17 @@ export async function getOrderSchedules(): Promise<OrderSchedule[]> {
     dispatchOn: row.dispatch_on ? dateOnly(row.dispatch_on) : null,
     cancelled: Boolean(row.cancelled),
   }));
+}
+
+export async function getPacksByDay(): Promise<{ date: string; packs: number }[]> {
+  const production = await getProductionEntries();
+  const totals = new Map<string, number>();
+  for (const entry of production) {
+    totals.set(entry.producedOn, (totals.get(entry.producedOn) ?? 0) + entry.totalCount);
+  }
+  return [...totals.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, packs]) => ({ date, packs }));
 }
 
 export async function getProductOptions(): Promise<
