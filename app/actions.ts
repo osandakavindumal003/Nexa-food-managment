@@ -165,3 +165,27 @@ export async function deleteLoad(formData: FormData) {
   }
   refresh();
 }
+
+export async function saveOrderSchedule(formData: FormData) {
+  const orderType = asOrderType(formData.get("orderType"));
+  const dispatchOn = String(formData.get("dispatchOn") ?? "").trim() || null;
+  await sql(
+    `insert into order_schedules (order_type, dispatch_on, cancelled)
+     values ($1, $2, false)
+     on conflict (order_type) do update set dispatch_on = excluded.dispatch_on`,
+    [orderType, dispatchOn],
+  );
+  refresh();
+}
+
+export async function setOrderCancelled(formData: FormData) {
+  const orderType = asOrderType(formData.get("orderType"));
+  const cancelled = String(formData.get("cancelled") ?? "") === "true";
+  await sql(
+    `insert into order_schedules (order_type, cancelled)
+     values ($1, $2)
+     on conflict (order_type) do update set cancelled = excluded.cancelled`,
+    [orderType, cancelled],
+  );
+  refresh();
+}

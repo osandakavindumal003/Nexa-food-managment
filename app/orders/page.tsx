@@ -1,63 +1,59 @@
 import Link from "next/link";
-import { ProgressBar } from "@/components/progress-bar";
-import { SectionNav } from "@/components/section-nav";
-import { formatNumber } from "@/lib/format";
-import { getOrderLines } from "@/lib/queries";
+import { OrdersBoard, type OrderCard } from "@/components/orders-board";
+import { PrintButton } from "@/components/print-button";
+import { getOrderLines, getOrderSchedules } from "@/lib/queries";
+import type { OrderType } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
+const catalog: { orderType: OrderType; title: string; code: string; href: string }[] = [
+  { orderType: "korean", title: "Korean Order", code: "KO", href: "/orders/korean" },
+  { orderType: "dabulla", title: "Dabulla Veggies", code: "DV", href: "/orders/dabulla" },
+];
+
 export default async function OrdersPage() {
-  const [korean, dabulla] = await Promise.all([
+  const [korean, dabulla, schedules] = await Promise.all([
     getOrderLines("korean"),
     getOrderLines("dabulla"),
+    getOrderSchedules(),
   ]);
-  const cards = [
-    {
-      href: "/orders/korean",
-      title: "Korean Order",
-      rows: korean,
-    },
-    {
-      href: "/orders/dabulla",
-      title: "Dabulla Veggies",
-      rows: dabulla,
-    },
-  ];
+  const lines = { korean, dabulla };
+  const orders: OrderCard[] = catalog.map((item) => {
+    const rows = lines[item.orderType];
+    const schedule = schedules.find((row) => row.orderType === item.orderType);
+    const moq = rows.reduce((sum, row) => sum + row.moq, 0);
+    const produced = rows.reduce((sum, row) => sum + row.production, 0);
+    return {
+      ...item,
+      lineItems: rows.length,
+      moq,
+      produced,
+      remaining: moq - produced,
+      percentage: moq ? produced / moq : 0,
+      dispatchOn: schedule?.dispatchOn ?? null,
+      cancelled: schedule?.cancelled ?? false,
+    };
+  });
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head orders-head">
         <div>
+          <p className="orders-kicker">Orders</p>
           <h2>Orders</h2>
-          <p>Open a customer order to update cartons, MOQ, and production progress.</p>
+        </div>
+        <div className="orders-head-actions">
+          <PrintButton />
+          <details className="new-order">
+            <summary className="btn">New order</summary>
+            <div className="new-order-menu">
+              <Link href="/orders/korean">Add to Korean Order</Link>
+              <Link href="/orders/dabulla">Add to Dabulla Veggies</Link>
+            </div>
+          </details>
         </div>
       </div>
-      <SectionNav
-        current="/orders"
-        items={[
-          { href: "/orders", label: "All orders" },
-          { href: "/orders/korean", label: "Korean Order" },
-          { href: "/orders/dabulla", label: "Dabulla Veggies" },
-        ]}
-      />
-      <section className="two-col">
-        {cards.map((card) => {
-          const moq = card.rows.reduce((sum, row) => sum + row.moq, 0);
-          const production = card.rows.reduce((sum, row) => sum + row.production, 0);
-          return (
-            <article className="card order-card" key={card.href}>
-              <h3>{card.title}</h3>
-              <p className="muted">{card.rows.length} products</p>
-              <p>MOQ {formatNumber(moq)}</p>
-              <p>Produced {formatNumber(production)}</p>
-              <ProgressBar value={moq ? production / moq : 0} />
-              <Link className="btn" href={card.href}>
-                Open {card.title}
-              </Link>
-            </article>
-          );
-        })}
-      </section>
+      <OrdersBoard orders={orders} />
     </>
   );
 }

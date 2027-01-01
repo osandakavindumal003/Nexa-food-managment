@@ -13,6 +13,7 @@ import type {
   DispatchRow,
   LoadEntry,
   OrderLine,
+  OrderSchedule,
   OrderType,
   ProductionEntry,
 } from "@/lib/types";
@@ -310,6 +311,23 @@ export async function getFinishedGoodsRows() {
       onHand: order.production - (order.orderType === "dabulla" ? loaded : 0),
     };
   });
+}
+
+export async function getOrderSchedules(): Promise<OrderSchedule[]> {
+  const rows = await sql<{
+    order_type: OrderType;
+    dispatch_on: string | Date | null;
+    cancelled: boolean;
+  }>(
+    `select order_type, dispatch_on, cancelled
+     from order_schedules
+     order by order_type`,
+  );
+  return rows.map((row) => ({
+    orderType: row.order_type,
+    dispatchOn: row.dispatch_on ? dateOnly(row.dispatch_on) : null,
+    cancelled: Boolean(row.cancelled),
+  }));
 }
 
 export async function getProductOptions(): Promise<

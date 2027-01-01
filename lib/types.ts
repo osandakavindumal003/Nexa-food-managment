@@ -1,5 +1,11 @@
 export type OrderType = "korean" | "dabulla";
 
+export type OrderSchedule = {
+  orderType: OrderType;
+  dispatchOn: string | null;
+  cancelled: boolean;
+};
+
 export type OrderLine = {
   id: number;
   orderType: OrderType;
