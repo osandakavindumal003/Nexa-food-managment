@@ -115,7 +115,7 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
         ))}
       </div>
       {visible.length === 0 ? (
-        <p className="empty-note">No orders yet.</p>
+        <div className="empty-card">No orders yet.</div>
       ) : (
         <section className="order-cards">
           {visible.map((order) => {

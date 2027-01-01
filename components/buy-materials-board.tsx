@@ -43,7 +43,12 @@ export function BuyMaterialsBoard({
 
   return (
     <>
-      <div className="orders-head-actions" style={{ marginBottom: 16 }}>
+      <div className="page-head">
+        <div>
+          <p className="orders-kicker">Purchases</p>
+          <h1>Buy Materials</h1>
+        </div>
+        <div className="orders-head-actions">
         <ExportDialog
           tables={[
             {
@@ -64,6 +69,7 @@ export function BuyMaterialsBoard({
             },
           ]}
         />
+        </div>
       </div>
       <div className="view-tabs">
         <button type="button" className={tab === "purchases" ? "active" : undefined} onClick={() => setTab("purchases")}>
@@ -83,7 +89,8 @@ export function BuyMaterialsBoard({
               { label: "Transport", value: formatRs(transport) },
             ]}
           />
-          <form action={savePurchase} className="card">
+          <form action={savePurchase} className="card form-card">
+            <h2>{editing ? "Edit purchase" : "Add purchase"}</h2>
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
             <div className="form-grid">
               <div className="field">

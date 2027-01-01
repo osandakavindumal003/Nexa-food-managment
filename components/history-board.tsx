@@ -18,7 +18,12 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
 
   return (
     <>
-      <div className="orders-head-actions" style={{ marginBottom: 16 }}>
+      <div className="page-head">
+        <div>
+          <p className="orders-kicker">Dispatch archive</p>
+          <h1>Order History</h1>
+        </div>
+        <div className="orders-head-actions">
         <ExportDialog
           tables={[
             {
@@ -33,6 +38,7 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
             },
           ]}
         />
+        </div>
       </div>
       <Metrics
         items={[
@@ -43,7 +49,7 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
         ]}
       />
       {rows.length === 0 ? (
-        <p className="empty-note">No order history yet.</p>
+        <div className="empty-card">No order history yet.</div>
       ) : (
         <div className="table-wrap">
           <table>

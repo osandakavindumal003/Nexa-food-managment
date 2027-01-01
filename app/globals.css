@@ -23,7 +23,7 @@ body {
   color: var(--ink);
   font-family: var(--font-sans), "Segoe UI", sans-serif;
   background:
-    radial-gradient(circle at 0 0, rgba(31, 107, 69, 0.16), transparent 28rem),
+    radial-gradient(ellipse 52rem 30rem at 0 0, rgba(31, 107, 69, 0.18), transparent 72%),
     var(--bg);
 }
 
@@ -179,6 +179,47 @@ a:focus-visible {
   box-shadow: var(--shadow);
 }
 
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--green);
+}
+
+.section-block { margin-bottom: 18px; }
+
+.section-block h2, .card h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.dash-order {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.dash-order h3 a:hover { color: var(--green); }
+
+.empty-card {
+  padding: 28px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: white;
+  color: var(--muted);
+}
+
+.form-card h2 { margin-bottom: 14px; }
+
+tbody tr:hover td { background: #f4faf6; }
+
 .stat-label {
   color: var(--muted);
   font-size: 12px;
@@ -239,7 +280,11 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
 
 .btn:hover { background: var(--green-2); }
 
-.btn.secondary { background: #e8eef0; color: var(--ink); }
+.btn.secondary {
+  background: white;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
 
 .btn.secondary:hover { background: #dbe4e8; }
 
@@ -430,20 +475,49 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
   gap: 8px;
 }
 
+.chart-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 .chart {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  min-height: 180px;
+  min-height: 220px;
+  min-width: max-content;
   position: relative;
-  padding-top: 24px;
+  padding: 28px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-col {
+  flex: 0 0 28px;
+  min-width: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .chart-bar {
-  flex: 1;
-  background: var(--green);
+  width: 100%;
+  background: linear-gradient(180deg, #2f8a58, var(--green));
   border-radius: 8px 8px 0 0;
   min-width: 12px;
+}
+
+.chart-col small {
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.chart-avg-label {
+  margin: 0 0 4px;
+  color: #1b4f86;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .chart-avg {
@@ -451,8 +525,6 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
   left: 0;
   right: 0;
   border-top: 1px dashed #1b4f86;
-  color: #1b4f86;
-  font-size: 12px;
 }
 
 .range-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -466,12 +538,13 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
 
 .container-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 4px;
-  min-height: 180px;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 3px;
+  max-height: 280px;
+  overflow: auto;
   padding: 12px;
-  border: 2px solid #234;
-  border-radius: 8px;
+  border: 2px solid #1b3a2c;
+  border-radius: 12px;
   background: #f4f7f8;
 }
 
@@ -507,14 +580,25 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
 .menu-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   width: 100%;
   border: 0;
   background: transparent;
-  padding: 12px 0;
+  padding: 12px 4px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   text-align: left;
 }
+
+.menu-row:disabled { cursor: default; opacity: 0.72; }
+
+.menu-row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eye-icon { width: 18px; height: 18px; color: var(--green); }
 
 .product-cards {
   display: grid;
@@ -535,7 +619,7 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
     gap: 12px;
     min-height: 64px;
     padding: 10px 16px;
-    background: rgba(255, 255, 255, 0.92);
+    background: white;
     border-bottom: 1px solid var(--line);
   }
   .topbar .brand-logo { width: 32px; height: 32px; }
@@ -569,7 +653,7 @@ tr.total td { font-weight: 700; background: #e7f4ec; }
     z-index: 30;
     background: rgba(7, 17, 28, 0.46);
   }
-  .main { padding: 20px 16px 40px; }
+  .main { padding: 20px 16px 40px; overflow-x: hidden; }
   .grid-stats { grid-template-columns: 1fr 1fr; }
   .form-grid { grid-template-columns: 1fr 1fr; }
   .order-cards, .product-cards { grid-template-columns: 1fr; }

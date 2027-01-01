@@ -35,7 +35,12 @@ export function RawMaterialsBoard({
 
   return (
     <>
-      <div className="orders-head-actions" style={{ marginBottom: 16 }}>
+      <div className="page-head">
+        <div>
+          <p className="orders-kicker">Buy need</p>
+          <h1>Raw Materials</h1>
+        </div>
+        <div className="orders-head-actions">
         <ExportDialog
           tables={[
             {
@@ -54,6 +59,7 @@ export function RawMaterialsBoard({
             },
           ]}
         />
+        </div>
       </div>
       <Metrics
         items={[
@@ -76,7 +82,7 @@ export function RawMaterialsBoard({
         ))}
       </div>
       {rows.length === 0 ? (
-        <p className="empty-note">No products for this order.</p>
+        <div className="empty-card">No products for this order.</div>
       ) : (
         <div className="table-wrap">
           <table>

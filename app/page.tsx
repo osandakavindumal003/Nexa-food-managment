@@ -28,31 +28,46 @@ export default async function DashboardPage() {
           { label: "Complete", value: formatPct(moq ? produced / moq : 0) },
         ]}
       />
-      <section className="card" style={{ marginBottom: 16 }}>
+      <section className="section-block">
         <h2>Orders</h2>
         <p className="muted" style={{ marginBottom: 16 }}>Complete % · dispatch countdown · MOQ</p>
         {visible.length === 0 ? (
-          <p className="empty-note">No orders yet.</p>
+          <div className="empty-card">No orders yet.</div>
         ) : (
           <div className="order-cards">
             {visible.map((order) => {
               const rows = lines.filter((row) => row.orderType === order.id);
               const orderMoq = rows.reduce((sum, row) => sum + row.moq, 0);
               const orderProduced = rows.reduce((sum, row) => sum + row.production, 0);
+              const remaining = orderMoq - orderProduced;
               const due = countdown(order.dispatchOn);
+              const width = orderMoq ? Math.max(0, Math.min(orderProduced / orderMoq, 1)) * 100 : 0;
               return (
                 <article className="dash-order" key={order.id}>
-                  <p className="orders-kicker">{order.code}</p>
+                  <div className="order-tile-top">
+                    <p className="orders-kicker">{order.code}</p>
+                    <span className="complete-pill">
+                      <small>Complete</small>
+                      <strong>{formatPct(orderMoq ? orderProduced / orderMoq : 0)}</strong>
+                    </span>
+                  </div>
                   <h3>
                     <Link href={`/orders/${order.id}`}>{order.name}</Link>
                   </h3>
-                  <p>{formatPct(orderMoq ? orderProduced / orderMoq : 0)}</p>
-                  <p>{order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}</p>
-                  {due ? (
-                    <p>
-                      {due.days} days {due.hours} hours {due.overdue ? "overdue" : "left"}
-                    </p>
-                  ) : null}
+                  <div className="order-progress" aria-hidden="true">
+                    <span style={{ width: `${width}%` }} />
+                  </div>
+                  <div className={`dispatch-box${due?.overdue ? " overdue" : ""}`}>
+                    <div>
+                      <span className="dispatch-label">Dispatch date</span>
+                      <strong>{order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}</strong>
+                    </div>
+                    {due ? (
+                      <div>
+                        {due.days} days {due.hours} hours {due.overdue ? "overdue" : "left"}
+                      </div>
+                    ) : null}
+                  </div>
                   <div className="order-metrics">
                     <div>
                       <span>MOQ</span>
@@ -64,9 +79,7 @@ export default async function DashboardPage() {
                     </div>
                     <div>
                       <span>Remaining</span>
-                      <strong className={orderMoq - orderProduced < 0 ? "neg" : undefined}>
-                        {formatNumber(orderMoq - orderProduced)}
-                      </strong>
+                      <strong className={remaining < 0 ? "neg" : undefined}>{formatNumber(remaining)}</strong>
                     </div>
                   </div>
                 </article>

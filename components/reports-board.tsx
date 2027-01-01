@@ -29,7 +29,12 @@ export function ReportsBoard({
 
   return (
     <>
-      <div className="orders-head-actions" style={{ marginBottom: 16 }}>
+      <div className="page-head">
+        <div>
+          <p className="orders-kicker">Workbook views</p>
+          <h1>Reports</h1>
+        </div>
+        <div className="orders-head-actions">
         <ExportDialog
           tables={[
             {
@@ -48,6 +53,7 @@ export function ReportsBoard({
             },
           ]}
         />
+        </div>
       </div>
       <div className="view-tabs">
         <button type="button" className={tab === "combined" ? "active" : undefined} onClick={() => setTab("combined")}>

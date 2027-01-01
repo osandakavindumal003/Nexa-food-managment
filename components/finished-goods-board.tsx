@@ -44,7 +44,12 @@ export function FinishedGoodsBoard({
 
   return (
     <>
-      <div className="orders-head-actions" style={{ marginBottom: 16 }}>
+      <div className="page-head">
+        <div>
+          <p className="orders-kicker">Inventory</p>
+          <h1>Finished goods</h1>
+        </div>
+        <div className="orders-head-actions">
         <ExportDialog
           tables={[
             {
@@ -61,6 +66,7 @@ export function FinishedGoodsBoard({
             },
           ]}
         />
+        </div>
       </div>
       <Metrics
         items={[

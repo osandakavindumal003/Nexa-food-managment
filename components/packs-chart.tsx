@@ -65,19 +65,23 @@ export function PacksChart({ points }: { points: Point[] }) {
       {visible.length === 0 ? (
         <p className="empty-note">No daily production in this range.</p>
       ) : (
-        <div className="chart">
-          <div className="chart-avg" style={{ bottom: `${(avg / max) * 100}%` }}>
-            Avg {formatNumber(avg, 0)}
+        <>
+          <p className="chart-avg-label">Avg {formatNumber(avg, 0)}</p>
+          <div className="chart-scroll">
+            <div className="chart">
+              <div className="chart-avg" style={{ bottom: `${28 + (avg / max) * 160}px` }} />
+              {visible.map((point) => (
+                <div key={point.date} className="chart-col" title={`${point.date}: ${point.packs}`}>
+                  <div
+                    className="chart-bar"
+                    style={{ height: `${Math.max(8, (point.packs / max) * 160)}px` }}
+                  />
+                  <small>{point.date.slice(5)}</small>
+                </div>
+              ))}
+            </div>
           </div>
-          {visible.map((point) => (
-            <div
-              key={point.date}
-              className="chart-bar"
-              title={`${point.date}: ${point.packs}`}
-              style={{ height: `${Math.max(8, (point.packs / max) * 160)}px` }}
-            />
-          ))}
-        </div>
+        </>
       )}
     </section>
   );
