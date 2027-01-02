@@ -96,6 +96,16 @@ export function ReportsIcon(props: IconProps) {
   );
 }
 
+export function HistoryIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 12a8 8 0 1 0 2.2-5.5" />
+      <path d="M4 5v4h4" />
+      <path d="M12 8v5l3 2" />
+    </Svg>
+  );
+}
+
 export function SettingsIcon(props: IconProps) {
   return (
     <Svg {...props}>

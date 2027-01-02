@@ -1,9 +1,46 @@
-export type OrderType = "korean" | "dabulla";
+export type OrderType = string;
+
+export type OrderStatus = "planned" | "operating" | "completed" | "cancelled";
+
+export type OrderRecord = {
+  id: string;
+  name: string;
+  code: string;
+  status: OrderStatus;
+  dispatchOn: string | null;
+};
 
 export type OrderSchedule = {
   orderType: OrderType;
   dispatchOn: string | null;
   cancelled: boolean;
+};
+
+export type Purchase = {
+  id: number;
+  purchasedOn: string;
+  orderId: string | null;
+  productName: string | null;
+  material: string;
+  quantity: number;
+  unit: string | null;
+  unitCost: number;
+  transport: number;
+  paymentStatus: string;
+  supplier: string | null;
+  reference: string | null;
+  notes: string | null;
+  totalCost: number;
+};
+
+export type HistoryRow = {
+  id: number;
+  orderId: string;
+  orderName: string;
+  dispatchOn: string | null;
+  status: string;
+  loadingSeconds: number;
+  createdAt: string;
 };
 
 export type OrderLine = {
@@ -45,6 +82,8 @@ export type LoadEntry = {
   packsPerCarton: number;
   cartons: number;
   loadPacks: number;
+  orderId: string | null;
+  cartonSize: string | null;
 };
 
 export type DispatchRow = {
