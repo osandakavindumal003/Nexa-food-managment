@@ -6,9 +6,9 @@ export function Metrics({
   return (
     <section className="grid-stats">
       {items.map((item) => (
-        <article className="card stat-card" key={item.label}>
+        <article className="stat-tile stat-card" key={item.label}>
           <div className="stat-label">{item.label}</div>
-          <div className={`stat-value${item.negative ? " neg" : ""}`}>{item.value}</div>
+          <div className={`stat-value${item.negative ? " neg count-negative" : ""}`}>{item.value}</div>
         </article>
       ))}
     </section>

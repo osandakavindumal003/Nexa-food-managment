@@ -40,7 +40,7 @@ export function SettingsBoard() {
   }
 
   return (
-    <section className="card">
+    <section className="panel card">
       <h2 className="menu-row-label">
         <EyeIcon />
         Menu tabs

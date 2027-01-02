@@ -143,7 +143,7 @@ export function ProductionLog({
       >
         {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
         <input type="hidden" name="packSizeG" value={selected?.packSizeG ?? editing?.packSizeG ?? ""} />
-        <div className="form-grid">
+        <div className="form-grid form-grid-3">
           <div className="field">
             <label>Date</label>
             <input name="producedOn" type="date" required defaultValue={editing?.producedOn ?? ""} key={editing?.id ?? "new-date"} />

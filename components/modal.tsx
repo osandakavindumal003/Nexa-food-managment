@@ -22,7 +22,7 @@ export function Modal({
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="modal-card"
+        className="modal-card modal-sheet"
         role="dialog"
         aria-modal="true"
         aria-label={title}
