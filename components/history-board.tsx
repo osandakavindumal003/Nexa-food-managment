@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteHistory, updateHistory } from "@/app/actions";
 import { ConfirmForm } from "@/components/confirm-form";
 import { ExportDialog } from "@/components/export-dialog";
@@ -33,13 +33,60 @@ function loadCount(row: HistoryRow) {
   return snapshot?.loads?.length ?? 0;
 }
 
+function savedLabel(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value || "—";
+  return date.toLocaleString("en-GB", {
+    timeZone: "Asia/Colombo",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
   const [editing, setEditing] = useState<HistoryRow | null>(null);
   const [viewing, setViewing] = useState<HistoryRow | null>(null);
+  const [orderFilter, setOrderFilter] = useState("all");
+  const panelRef = useRef<HTMLElement>(null);
+  const orderNames = useMemo(
+    () => [...new Map(rows.map((row) => [row.orderId, row.orderName])).entries()],
+    [rows],
+  );
+  const visible = useMemo(
+    () => rows.filter((row) => orderFilter === "all" || row.orderId === orderFilter),
+    [rows, orderFilter],
+  );
   const orders = new Set(rows.map((row) => row.orderId)).size;
   const latest = rows[0]?.dispatchOn ?? "—";
   const loads = rows.reduce((sum, row) => sum + loadCount(row), 0);
   const snapshot = (viewing?.snapshot ?? null) as Snapshot | null;
+
+  useEffect(() => {
+    if (!viewing) return;
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [viewing]);
+
+  function actions(row: HistoryRow) {
+    return (
+      <div className="row-actions">
+        <button className="btn secondary" type="button" onClick={() => setViewing(row)}>
+          View
+        </button>
+        <button className="btn secondary" type="button" onClick={() => setEditing(row)}>
+          Edit
+        </button>
+        <ConfirmForm
+          action={deleteHistory}
+          label="Delete"
+          className="btn danger"
+          message="Delete this history snapshot?"
+          hidden={{ id: row.id }}
+        />
+      </div>
+    );
+  }
 
   return (
     <>
@@ -53,10 +100,12 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
             tables={[
               {
                 title: "Order History",
-                columns: ["Order type", "Dispatch date", "Order status", "Loading time"],
-                rows: rows.map((row) => [
+                columns: ["Snapshot", "Order type", "Dispatch date", "Saved", "Order status", "Loading time"],
+                rows: visible.map((row) => [
+                  String(row.id),
                   row.orderName,
                   row.dispatchOn ?? "",
+                  savedLabel(row.createdAt),
                   row.status,
                   row.loadingSeconds ? formatClock(row.loadingSeconds).hours : "—",
                 ]),
@@ -73,55 +122,85 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
           { label: "Loads", value: formatNumber(loads) },
         ]}
       />
-      {rows.length === 0 ? (
+      <div className="seg-group order-filters" role="tablist" aria-label="History order">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={orderFilter === "all"}
+          className={`tab-pill${orderFilter === "all" ? " is-active active" : ""}`}
+          onClick={() => setOrderFilter("all")}
+        >
+          All
+        </button>
+        {orderNames.map(([id, name]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={orderFilter === id}
+            className={`tab-pill${orderFilter === id ? " is-active active" : ""}`}
+            onClick={() => setOrderFilter(id)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {visible.length === 0 ? (
         <div className="empty-card">No order history yet.</div>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Order type</th>
-                <th>Dispatch date</th>
-                <th>Order status</th>
-                <th>Loading time</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const clock = formatClock(row.loadingSeconds);
-                return (
-                  <tr key={row.id}>
-                    <td>{row.orderName}</td>
-                    <td>{row.dispatchOn ? formatDate(row.dispatchOn) : "—"}</td>
-                    <td>{row.status}</td>
-                    <td>{row.loadingSeconds ? `${clock.hours}:${clock.minutes}:${clock.seconds}` : "—"}</td>
-                    <td>
-                      <div className="row-actions">
-                        <button className="btn secondary" type="button" onClick={() => setViewing(row)}>
-                          View
-                        </button>
-                        <button className="btn secondary" type="button" onClick={() => setEditing(row)}>
-                          Edit
-                        </button>
-                        <ConfirmForm
-                          action={deleteHistory}
-                          label="Delete"
-                          className="btn danger"
-                          message="Delete this history snapshot?"
-                          hidden={{ id: row.id }}
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <div className="table-wrap history-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Snapshot</th>
+                  <th>Order type</th>
+                  <th>Dispatch date</th>
+                  <th>Saved</th>
+                  <th>Order status</th>
+                  <th>Loading time</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((row) => {
+                  const clock = formatClock(row.loadingSeconds);
+                  return (
+                    <tr key={row.id}>
+                      <td>#{row.id}</td>
+                      <td>{row.orderName}</td>
+                      <td>{row.dispatchOn ? formatDate(row.dispatchOn) : "—"}</td>
+                      <td>{savedLabel(row.createdAt)}</td>
+                      <td>{row.status}</td>
+                      <td>{row.loadingSeconds ? `${clock.hours}:${clock.minutes}:${clock.seconds}` : "—"}</td>
+                      <td>{actions(row)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="history-cards">
+            {visible.map((row) => (
+              <article className="card history-card" key={row.id}>
+                <div className="history-card-top">
+                  <div>
+                    <p className="orders-kicker">Snapshot #{row.id}</p>
+                    <h2>{row.orderName}</h2>
+                  </div>
+                  <span className={`status-pill ${row.status.toLowerCase()}`}>{row.status}</span>
+                </div>
+                <p className="history-card-meta">
+                  Dispatch {row.dispatchOn ? formatDate(row.dispatchOn) : "—"} · Saved {savedLabel(row.createdAt)}
+                </p>
+                {actions(row)}
+              </article>
+            ))}
+          </div>
+        </>
       )}
       {viewing && snapshot ? (
-        <section className="panel card history-snapshot">
+        <section ref={panelRef} className="panel card history-snapshot">
           <div className="toolbar-row">
             <h2>Order History snapshot</h2>
             <button className="btn secondary" type="button" onClick={() => setViewing(null)}>

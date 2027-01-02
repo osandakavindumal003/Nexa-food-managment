@@ -96,7 +96,7 @@ export function PacksChart({ points }: { points: Point[] }) {
       {active.length === 0 ? (
         <p className="empty-note">No daily production in this range.</p>
       ) : (
-        <div className={`packs-by-day-chart${visible.length > 40 ? " is-dense" : ""}`}>
+        <div className={`packs-by-day-chart${visible.length > 40 ? " is-dense" : ""}${visible.length > 14 ? " is-wide" : ""}`}>
           <div className="packs-by-day-plot">
             <div className="packs-by-day-avg" style={{ bottom: `${Math.max(8, (avg / max) * 100)}%` }}>
               <span className="packs-by-day-avg-line" />

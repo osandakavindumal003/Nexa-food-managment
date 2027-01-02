@@ -114,6 +114,11 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
           </button>
         ))}
       </div>
+      <p className="muted">
+        {filter === "all"
+          ? `${visible.length} ${visible.length === 1 ? "order" : "orders"}`
+          : `${visible.length} ${filters.find((item) => item.id === filter)?.label.toLowerCase()} ${visible.length === 1 ? "order" : "orders"}. Choose All to see every status.`}
+      </p>
       {visible.length === 0 ? (
         <div className="empty-state">
           {filter === "all" ? "No orders yet." : `No ${filters.find((item) => item.id === filter)?.label} orders.`}

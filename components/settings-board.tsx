@@ -45,12 +45,10 @@ export function SettingsBoard() {
         <EyeIcon />
         Menu tabs
       </h2>
+      <p className="muted">Tap a tab to show or hide it in the menu. Settings stays visible.</p>
       <div className="row-actions" style={{ margin: "12px 0" }}>
         <button className="btn secondary" type="button" onClick={() => writeHiddenTabs([])}>
           Show all
-        </button>
-        <button className="btn secondary" type="button" onClick={() => writeHiddenTabs([])}>
-          Restore defaults
         </button>
       </div>
       <div className="menu-grid">
@@ -59,15 +57,17 @@ export function SettingsBoard() {
         return (
           <button
             key={item.href}
-            className="menu-row"
+            className={`menu-row${visible ? "" : " is-hidden"}`}
             type="button"
             onClick={() => toggle(item.href)}
             disabled={item.href === "/settings"}
+            aria-pressed={visible}
           >
             <span className="menu-row-label">
               <EyeIcon off={!visible} />
               {item.label}
             </span>
+            <span className="menu-row-state">{visible ? "Visible" : "Hidden"}</span>
           </button>
         );
       })}
