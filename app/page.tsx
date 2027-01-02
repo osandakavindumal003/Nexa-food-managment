@@ -25,15 +25,17 @@ export default async function DashboardPage() {
 
   return (
     <div className="page-stack">
-      <PageHeader kicker="Dashboard" title={greeting()} />
-      <Metrics
-        items={[
-          { label: "MOQ", value: formatNumber(moq) },
-          { label: "Produced", value: formatNumber(produced) },
-          { label: "Remaining", value: formatNumber(moq - produced), negative: moq - produced < 0 },
-          { label: "Complete", value: formatPct(moq ? produced / moq : 0) },
-        ]}
-      />
+      <section className="dash-hero panel">
+        <PageHeader kicker="Dashboard" title={greeting()} />
+        <Metrics
+          items={[
+            { label: "MOQ", value: formatNumber(moq) },
+            { label: "Produced", value: formatNumber(produced) },
+            { label: "Remaining", value: formatNumber(moq - produced), negative: moq - produced < 0 },
+            { label: "Complete", value: formatPct(moq ? produced / moq : 0) },
+          ]}
+        />
+      </section>
       <section className="order-wise-panel">
         <div className="order-wise-header">
           <h2 className="order-wise-title">Orders</h2>
@@ -74,7 +76,7 @@ export default async function DashboardPage() {
                       <p className="order-wise-countdown">
                         <span className="order-wise-count-unit">
                           <span className="order-wise-count-value">{due.days}</span>
-                          <span className="order-wise-count-label">Days</span>
+                          <span className="order-wise-count-label">{due.days === 1 ? "Day" : "Days"}</span>
                         </span>
                         <span className="order-wise-count-unit">
                           <span className="order-wise-count-value">{due.hours}</span>

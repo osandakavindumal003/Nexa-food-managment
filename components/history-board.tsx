@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { deleteHistory, updateHistory } from "@/app/actions";
 import { ConfirmForm } from "@/components/confirm-form";
@@ -10,11 +9,37 @@ import { Modal } from "@/components/modal";
 import { formatClock, formatDate, formatNumber } from "@/lib/format";
 import type { HistoryRow } from "@/lib/types";
 
+type Snapshot = {
+  status?: string;
+  loading?: string;
+  cartons?: string;
+  moq?: string;
+  loadedCartons?: string;
+  loadPacks?: string;
+  cartonsLeft?: string;
+  packsLeft?: string;
+  fill?: string;
+  loadLots?: string;
+  products?: Record<string, string>[];
+  dispatch?: Record<string, string>[];
+  loads?: Record<string, string>[];
+  production?: Record<string, string>[];
+  rawMaterials?: Record<string, string>[];
+  wastage?: Record<string, string>[];
+};
+
+function loadCount(row: HistoryRow) {
+  const snapshot = row.snapshot as Snapshot | undefined;
+  return snapshot?.loads?.length ?? 0;
+}
+
 export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
   const [editing, setEditing] = useState<HistoryRow | null>(null);
+  const [viewing, setViewing] = useState<HistoryRow | null>(null);
   const orders = new Set(rows.map((row) => row.orderId)).size;
-  const latest = rows[0]?.dispatchOn ?? rows[0]?.createdAt ?? "—";
-  const loads = rows.length;
+  const latest = rows[0]?.dispatchOn ?? "—";
+  const loads = rows.reduce((sum, row) => sum + loadCount(row), 0);
+  const snapshot = (viewing?.snapshot ?? null) as Snapshot | null;
 
   return (
     <>
@@ -24,27 +49,27 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
           <h1>Order History</h1>
         </div>
         <div className="orders-head-actions">
-        <ExportDialog
-          tables={[
-            {
-              title: "Order History",
-              columns: ["Order type", "Dispatch date", "Order status", "Loading time"],
-              rows: rows.map((row) => [
-                row.orderName,
-                row.dispatchOn ?? "",
-                row.status,
-                row.loadingSeconds,
-              ]),
-            },
-          ]}
-        />
+          <ExportDialog
+            tables={[
+              {
+                title: "Order History",
+                columns: ["Order type", "Dispatch date", "Order status", "Loading time"],
+                rows: rows.map((row) => [
+                  row.orderName,
+                  row.dispatchOn ?? "",
+                  row.status,
+                  row.loadingSeconds ? formatClock(row.loadingSeconds).hours : "—",
+                ]),
+              },
+            ]}
+          />
         </div>
       </div>
       <Metrics
         items={[
           { label: "Snapshots", value: formatNumber(rows.length) },
           { label: "Orders", value: formatNumber(orders) },
-          { label: "Latest", value: typeof latest === "string" && latest.includes("-") ? formatDate(latest) : String(latest) },
+          { label: "Latest", value: latest === "—" ? "—" : formatDate(latest) },
           { label: "Loads", value: formatNumber(loads) },
         ]}
       />
@@ -70,14 +95,12 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
                     <td>{row.orderName}</td>
                     <td>{row.dispatchOn ? formatDate(row.dispatchOn) : "—"}</td>
                     <td>{row.status}</td>
-                    <td>
-                      {clock.hours}:{clock.minutes}:{clock.seconds}
-                    </td>
+                    <td>{row.loadingSeconds ? `${clock.hours}:${clock.minutes}:${clock.seconds}` : "—"}</td>
                     <td>
                       <div className="row-actions">
-                        <Link className="btn secondary" href={`/history/${row.id}`}>
+                        <button className="btn secondary" type="button" onClick={() => setViewing(row)}>
                           View
-                        </Link>
+                        </button>
                         <button className="btn secondary" type="button" onClick={() => setEditing(row)}>
                           Edit
                         </button>
@@ -97,6 +120,38 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
           </table>
         </div>
       )}
+      {viewing && snapshot ? (
+        <section className="panel card history-snapshot">
+          <div className="toolbar-row">
+            <h2>Order History snapshot</h2>
+            <button className="btn secondary" type="button" onClick={() => setViewing(null)}>
+              Close panel
+            </button>
+          </div>
+          <p className="muted">
+            {viewing.orderName} · {viewing.dispatchOn ? formatDate(viewing.dispatchOn) : "—"} · {viewing.status} ·{" "}
+            {snapshot.loading ?? "—"}
+          </p>
+          <Metrics
+            items={[
+              { label: "Cartons", value: snapshot.cartons ?? "—" },
+              { label: "MOQ", value: snapshot.moq ?? "—" },
+              { label: "Loaded cartons", value: snapshot.loadedCartons ?? "—" },
+              { label: "Load packs", value: snapshot.loadPacks ?? "—" },
+              { label: "Cartons left", value: snapshot.cartonsLeft ?? "—" },
+              { label: "Packs left", value: snapshot.packsLeft ?? "—" },
+              { label: "Fill", value: snapshot.fill ?? "—" },
+              { label: "Load lots", value: snapshot.loadLots ?? "—" },
+            ]}
+          />
+          <SnapshotTable title="Products" rows={snapshot.products ?? []} columns={["ID", "NAME", "PACK", "PACKS/CARTON", "CARTONS", "MOQ", "PAID"]} />
+          <SnapshotTable title="Dispatch lines" rows={snapshot.dispatch ?? []} columns={["PRODUCT", "PACK", "CARTON", "PACKS/CARTON", "CARTONS", "MOQ", "LOADED", "LOAD"]} />
+          <SnapshotTable title="Load lots" rows={snapshot.loads ?? []} columns={["PRODUCT", "PACK", "CARTON", "PACKS/CARTON", "CARTONS LOAD", "LOAD"]} empty="No load lots in this snapshot." />
+          <SnapshotTable title="Production entries" rows={snapshot.production ?? []} columns={["DATE", "PRODUCT", "WITH LABEL", "WITHOUT LABEL", "RAW KG", "PROD KG", "WASTE KG"]} />
+          <SnapshotTable title="Raw materials" rows={snapshot.rawMaterials ?? []} columns={["DATE", "PRODUCT", "QUANTITY", "NOTES"]} empty="No raw material entries in this snapshot." />
+          <SnapshotTable title="Wastage" rows={snapshot.wastage ?? []} columns={["DATE", "PRODUCT", "QUANTITY", "NOTES"]} />
+        </section>
+      ) : null}
       {editing ? (
         <Modal title="Edit history" onClose={() => setEditing(null)}>
           <form action={updateHistory} className="form-grid">
@@ -116,5 +171,50 @@ export function HistoryBoard({ rows }: { rows: HistoryRow[] }) {
         </Modal>
       ) : null}
     </>
+  );
+}
+
+function SnapshotTable({
+  title,
+  rows,
+  columns,
+  empty = "No rows in this snapshot.",
+}: {
+  title: string;
+  rows: Record<string, string>[];
+  columns: string[];
+  empty?: string;
+}) {
+  const keys = columns;
+  return (
+    <section style={{ marginTop: 16 }}>
+      <h3>{title}</h3>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              {keys.map((key) => (
+                <th key={key}>{key}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={Math.max(keys.length, 1)}>{empty}</td>
+              </tr>
+            ) : (
+              rows.map((row, index) => (
+                <tr key={index}>
+                  {keys.map((key) => (
+                    <td key={key}>{row[key] ?? "—"}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

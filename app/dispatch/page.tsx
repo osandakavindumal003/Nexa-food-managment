@@ -10,8 +10,9 @@ export default async function DispatchPage() {
     getOrderLines(),
     getLoadEntries(),
   ]);
+  const openOrders = orders.filter((order) => order.status === "operating");
   const sessions: Record<string, { running: boolean; startedAt: string | null; elapsedSeconds: number }> = {};
-  for (const order of orders) {
+  for (const order of openOrders) {
     const session = await getDispatchSession(order.id);
     sessions[order.id] = {
       running: Boolean(session.running),
@@ -22,7 +23,7 @@ export default async function DispatchPage() {
   return (
     <>
       <PageHeader kicker="Outbound" title="Dispatch" />
-      <DispatchBoard orders={orders} lines={lines} loads={loads} sessions={sessions} />
+      <DispatchBoard orders={openOrders} lines={lines} loads={loads} sessions={sessions} />
     </>
   );
 }

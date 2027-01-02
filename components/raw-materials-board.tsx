@@ -13,11 +13,12 @@ export function RawMaterialsBoard({
   orders: OrderRecord[];
   lines: OrderLine[];
 }) {
-  const [orderId, setOrderId] = useState(orders[0]?.id ?? "");
+  const ordered = [...orders].sort((a, b) => a.name.localeCompare(b.name));
+  const [orderId, setOrderId] = useState(orders.find((order) => order.id === "korean")?.id ?? orders[0]?.id ?? "");
   const rows = lines.filter((line) => line.orderType === orderId);
-  const moq = lines.reduce((sum, row) => sum + row.moq, 0);
-  const needFull = lines.reduce((sum, row) => sum + (needKg(row.moq, row.packSizeG) ?? 0), 0);
-  const needLeft = lines.reduce(
+  const moq = rows.reduce((sum, row) => sum + row.moq, 0);
+  const needFull = rows.reduce((sum, row) => sum + (needKg(row.moq, row.packSizeG) ?? 0), 0);
+  const needLeft = rows.reduce(
     (sum, row) => sum + (needKg(Math.max(row.remaining, 0), row.packSizeG) ?? 0),
     0,
   );
@@ -47,7 +48,7 @@ export function RawMaterialsBoard({
               title: "Raw Materials",
               columns: ["ID", "Product", "Pack", "MOQ", "Produced", "Remaining", "Need kg (full)", "Need kg (remaining)"],
               rows: rows.map((row) => [
-                row.id,
+                row.sku,
                 row.productName,
                 row.packSizeLabel ?? "",
                 row.moq,
@@ -63,14 +64,14 @@ export function RawMaterialsBoard({
       </div>
       <Metrics
         items={[
-          { label: "Products", value: formatNumber(lines.length) },
+          { label: "Products", value: formatNumber(rows.length) },
           { label: "MOQ", value: formatNumber(moq) },
           { label: "Need full", value: formatKg(needFull) },
           { label: "Need left", value: formatKg(needLeft) },
         ]}
       />
       <div className="order-filters">
-        {orders.map((order) => (
+        {ordered.map((order) => (
           <button
             key={order.id}
             type="button"
@@ -104,7 +105,7 @@ export function RawMaterialsBoard({
                 const left = needKg(Math.max(row.remaining, 0), row.packSizeG);
                 return (
                   <tr key={row.id}>
-                    <td>{row.id}</td>
+                    <td>{row.sku}</td>
                     <td>{row.productName}</td>
                     <td>{row.packSizeLabel ?? "—"}</td>
                     <td className="num">{formatNumber(row.moq)}</td>

@@ -28,11 +28,28 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
         <div>
           <span className={`status-pill ${order.status}`}>{order.status}</span>
           <h1>{order.name}</h1>
-          <p className="muted">
-            Code {order.code}
-            {order.dispatchOn ? ` · ${formatDate(order.dispatchOn)}` : " · No dispatch date"}
-            {due ? ` · ${due.days} days ${due.hours} hours ${due.overdue ? "overdue" : "left"}` : ""}
-          </p>
+          <p className="muted">Code {order.code}</p>
+          <div className={`order-wise-dispatch dispatch-box${due?.overdue ? " is-overdue overdue" : due ? " is-ok" : ""}`}>
+            <div>
+              <p className="order-wise-dispatch-label">Dispatch date</p>
+              <p className="order-wise-dispatch-value">
+                {order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}
+              </p>
+            </div>
+            {due ? (
+              <p className="order-wise-countdown">
+                <span className="order-wise-count-unit">
+                  <span className="order-wise-count-value">{due.days}</span>
+                  <span className="order-wise-count-label">{due.days === 1 ? "Day" : "Days"}</span>
+                </span>
+                <span className="order-wise-count-unit">
+                  <span className="order-wise-count-value">{due.hours}</span>
+                  <span className="order-wise-count-label">Hours</span>
+                </span>
+                <span className="order-wise-count-suffix">{due.overdue ? "overdue" : "left"}</span>
+              </p>
+            ) : null}
+          </div>
         </div>
         <div className="orders-head-actions">
           <button className="btn" type="button" onClick={() => setEditOrder(true)}>
@@ -44,7 +61,7 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
                 title: order.name,
                 columns: ["ID", "Product", "Pack size", "Cartons", "Packs/carton", "MOQ", "Produced", "Remaining", "%"],
                 rows: rows.map((row) => [
-                  row.id,
+                  row.sku,
                   row.productName,
                   row.packSizeLabel ?? "",
                   row.cartons,
@@ -60,15 +77,15 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
           <button className="btn" type="button" onClick={() => setEditing("new")}>
             Add line
           </button>
+          <div className="view-tabs">
+            <button type="button" className={view === "table" ? "active" : undefined} onClick={() => setView("table")}>
+              Table
+            </button>
+            <button type="button" className={view === "cards" ? "active" : undefined} onClick={() => setView("cards")}>
+              Cards
+            </button>
+          </div>
         </div>
-      </div>
-      <div className="view-tabs">
-        <button type="button" className={view === "table" ? "active" : undefined} onClick={() => setView("table")}>
-          Table
-        </button>
-        <button type="button" className={view === "cards" ? "active" : undefined} onClick={() => setView("cards")}>
-          Cards
-        </button>
       </div>
       <Metrics
         items={[
@@ -102,7 +119,7 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td>{row.id}</td>
+                  <td>{row.sku}</td>
                   <td>{row.productName}</td>
                   <td>{row.packSizeLabel ?? "—"}</td>
                   <td className="num">{formatNumber(row.cartons)}</td>
@@ -116,6 +133,12 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
                       <button className="btn secondary" type="button" onClick={() => setEditing(row)}>
                         Edit
                       </button>
+                      <ConfirmForm
+                        action={deleteOrderLine}
+                        label="Remove"
+                        message={`Remove ${row.productName}?`}
+                        hidden={{ id: row.id }}
+                      />
                       {reorder ? (
                         <>
                           <form action={moveOrderLine}>
@@ -138,6 +161,16 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
                   </td>
                 </tr>
               ))}
+              <tr className="total">
+                <td colSpan={3}>Total</td>
+                <td className="num">{formatNumber(rows.reduce((sum, row) => sum + row.cartons, 0))}</td>
+                <td></td>
+                <td className="num">{formatNumber(moq)}</td>
+                <td className="num">{formatNumber(produced)}</td>
+                <td className="num">{formatNumber(moq - produced)}</td>
+                <td className="num">{formatPct(moq ? produced / moq : 0)}</td>
+                <td></td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -145,7 +178,7 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
         <div className="product-cards">
           {rows.map((row) => (
             <article className="card" key={row.id}>
-              <p className="orders-kicker">ID {row.id}</p>
+              <p className="orders-kicker">{row.sku}</p>
               <h3>{row.productName}</h3>
               <p className="muted">{row.packSizeLabel ?? "No pack size"}</p>
               <div className="order-metrics">
@@ -176,7 +209,7 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
             {editing !== "new" ? <input type="hidden" name="id" value={editing.id} /> : null}
             <div className="field">
               <label>ID</label>
-              <input readOnly value={editing === "new" ? "Auto" : String(editing.id)} />
+              <input readOnly value={editing === "new" ? "Auto" : editing.sku} />
             </div>
             <div className="field">
               <label>Name</label>

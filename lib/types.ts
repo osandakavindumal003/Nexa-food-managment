@@ -41,10 +41,12 @@ export type HistoryRow = {
   status: string;
   loadingSeconds: number;
   createdAt: string;
+  snapshot?: unknown;
 };
 
 export type OrderLine = {
   id: number;
+  sku: string;
   orderType: OrderType;
   productName: string;
   packSizeLabel: string | null;

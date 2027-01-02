@@ -53,6 +53,7 @@ export function SettingsBoard() {
           Restore defaults
         </button>
       </div>
+      <div className="menu-grid">
       {MENU_ITEMS.map((item) => {
         const visible = item.href === "/settings" || !hidden.includes(item.href);
         return (
@@ -67,10 +68,10 @@ export function SettingsBoard() {
               <EyeIcon off={!visible} />
               {item.label}
             </span>
-            <span>{item.href === "/settings" ? "Always visible" : visible ? "Visible" : "Hidden"}</span>
           </button>
         );
       })}
+      </div>
     </section>
   );
 }

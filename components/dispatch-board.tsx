@@ -179,7 +179,7 @@ export function DispatchBoard({
           <div>
             <h2>Container fill</h2>
             <p className="muted">
-              {order?.name} · carton capacity {capacity} · small {small} · large {large}
+              {order?.name} ({order?.code}) · {capacity} cartons · small {small} · large {large}
             </p>
           </div>
           <strong>{formatPct(capacity ? (small + large) / capacity : 0)}</strong>
@@ -253,7 +253,7 @@ export function DispatchBoard({
           <tbody>
             {rows.map(({ line, cartonsLoaded, loadPacks: lineLoad }) => (
               <tr key={line.id}>
-                <td>{line.id}</td>
+                <td>{line.sku}</td>
                 <td>{line.productName}</td>
                 <td>{line.packSizeLabel ?? "—"}</td>
                 <td>{orderLoads.find((load) => load.productName === line.productName)?.cartonSize ?? "—"}</td>
