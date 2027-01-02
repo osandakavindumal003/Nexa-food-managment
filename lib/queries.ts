@@ -26,6 +26,7 @@ type OrderRow = {
   pack_size_g: string | number | null;
   packs_per_carton: number;
   cartons: number;
+  carton_size: string | null;
   paid_rs: string | number;
   sort_order: number;
 };
@@ -135,13 +136,13 @@ export async function getLoadEntries(): Promise<LoadEntry[]> {
 export async function getOrderLines(orderType?: OrderType): Promise<OrderLine[]> {
   const rows = orderType
     ? await sql<OrderRow>(
-        `select id, order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, paid_rs, sort_order
+        `select id, order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, carton_size, paid_rs, sort_order
          from order_lines where order_type = $1
          order by sort_order, id`,
         [orderType],
       )
     : await sql<OrderRow>(
-        `select id, order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, paid_rs, sort_order
+        `select id, order_type, product_name, pack_size_label, pack_size_g, packs_per_carton, cartons, carton_size, paid_rs, sort_order
          from order_lines
          order by order_type, sort_order, id`,
       );
@@ -163,6 +164,7 @@ export async function getOrderLines(orderType?: OrderType): Promise<OrderLine[]>
       packSizeG,
       packsPerCarton,
       cartons,
+      cartonSize: row.carton_size === "Small" ? "Small" : "Large",
       paidRs: num(row.paid_rs),
       sortOrder: num(row.sort_order),
       moq: quantity,
