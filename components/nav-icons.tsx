@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 type IconProps = { className?: string };
 
 function Svg({ children, className }: IconProps & { children: React.ReactNode }) {
@@ -117,11 +119,6 @@ export function SettingsIcon(props: IconProps) {
 
 export function BrandMark() {
   return (
-    <svg className="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
-      <circle cx="24" cy="24" r="24" fill="#1b4f86" />
-      <path d="M0 27c7-9 15-8 24-2 8-7 16-9 24-3v26H0z" fill="#3aa35a" />
-      <path d="M0 33c9-6 17-4 24 1 8-6 16-7 24-2v16H0z" fill="#2b7a43" />
-      <path d="M8 18c3-5 8-7 12-4" stroke="#d7eefc" strokeWidth="2" fill="none" />
-    </svg>
+    <Image src="/nexa-food-logo.jpg" alt="" width={40} height={40} className="brand-logo" />
   );
 }

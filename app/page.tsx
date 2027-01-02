@@ -7,6 +7,12 @@ import { getOrderLines, getOrders, getPacksByDay } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
+function dispatchTone(days: number, overdue: boolean) {
+  if (overdue) return "is-overdue";
+  if (days <= 3) return "is-soon";
+  return "is-ok";
+}
+
 export default async function DashboardPage() {
   const [orders, lines, packs] = await Promise.all([
     getOrders(),
@@ -18,7 +24,7 @@ export default async function DashboardPage() {
   const produced = lines.reduce((sum, row) => sum + row.production, 0);
 
   return (
-    <>
+    <div className="page-stack">
       <PageHeader kicker="Dashboard" title={greeting()} />
       <Metrics
         items={[
@@ -28,58 +34,70 @@ export default async function DashboardPage() {
           { label: "Complete", value: formatPct(moq ? produced / moq : 0) },
         ]}
       />
-      <section className="section-block">
-        <h2>Orders</h2>
-        <p className="muted" style={{ marginBottom: 16 }}>Complete % · dispatch countdown · MOQ</p>
+      <section className="order-wise-panel">
+        <div className="order-wise-header">
+          <h2 className="order-wise-title">Orders</h2>
+          <p className="order-wise-meta">Complete % · dispatch countdown · MOQ</p>
+        </div>
         {visible.length === 0 ? (
-          <div className="empty-card">No orders yet.</div>
+          <div className="empty-state">No orders yet.</div>
         ) : (
-          <div className="order-cards">
+          <div className="order-wise-grid">
             {visible.map((order) => {
               const rows = lines.filter((row) => row.orderType === order.id);
               const orderMoq = rows.reduce((sum, row) => sum + row.moq, 0);
               const orderProduced = rows.reduce((sum, row) => sum + row.production, 0);
               const remaining = orderMoq - orderProduced;
               const due = countdown(order.dispatchOn);
-              const width = orderMoq ? Math.max(0, Math.min(orderProduced / orderMoq, 1)) * 100 : 0;
               return (
-                <article className="dash-order" key={order.id}>
-                  <div className="order-tile-top">
-                    <p className="orders-kicker">{order.code}</p>
-                    <span className="complete-pill">
-                      <small>Complete</small>
-                      <strong>{formatPct(orderMoq ? orderProduced / orderMoq : 0)}</strong>
-                    </span>
+                <article className="order-wise-card" key={order.id}>
+                  <div className="order-wise-card-top">
+                    <Link className="order-wise-order-link" href={`/orders/${order.id}`}>
+                      <p className="order-wise-code">{order.code}</p>
+                      <h3 className="order-wise-name">{order.name}</h3>
+                    </Link>
+                    <p className="order-wise-complete">
+                      {formatPct(orderMoq ? orderProduced / orderMoq : 0)}
+                      <span>Complete</span>
+                    </p>
                   </div>
-                  <h3>
-                    <Link href={`/orders/${order.id}`}>{order.name}</Link>
-                  </h3>
-                  <div className="order-progress" aria-hidden="true">
-                    <span style={{ width: `${width}%` }} />
-                  </div>
-                  <div className={`dispatch-box${due?.overdue ? " overdue" : ""}`}>
+                  <div
+                    className={`order-wise-dispatch${due ? ` ${dispatchTone(due.days, due.overdue)}` : ""}`}
+                  >
                     <div>
-                      <span className="dispatch-label">Dispatch date</span>
-                      <strong>{order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}</strong>
+                      <p className="order-wise-dispatch-label">Dispatch date</p>
+                      <p className="order-wise-dispatch-value">
+                        {order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}
+                      </p>
                     </div>
                     {due ? (
-                      <div>
-                        {due.days} days {due.hours} hours {due.overdue ? "overdue" : "left"}
-                      </div>
+                      <p className="order-wise-countdown">
+                        <span className="order-wise-count-unit">
+                          <span className="order-wise-count-value">{due.days}</span>
+                          <span className="order-wise-count-label">Days</span>
+                        </span>
+                        <span className="order-wise-count-unit">
+                          <span className="order-wise-count-value">{due.hours}</span>
+                          <span className="order-wise-count-label">Hours</span>
+                        </span>
+                        <span className="order-wise-count-suffix">{due.overdue ? "overdue" : "left"}</span>
+                      </p>
                     ) : null}
                   </div>
-                  <div className="order-metrics">
+                  <div className="order-wise-stats">
                     <div>
-                      <span>MOQ</span>
-                      <strong>{formatNumber(orderMoq)}</strong>
+                      <span className="stat-label">MOQ</span>
+                      <strong className="order-wise-stat-value">{formatNumber(orderMoq)}</strong>
                     </div>
                     <div>
-                      <span>Produced</span>
-                      <strong>{formatNumber(orderProduced)}</strong>
+                      <span className="stat-label">Produced</span>
+                      <strong className="order-wise-stat-value">{formatNumber(orderProduced)}</strong>
                     </div>
                     <div>
-                      <span>Remaining</span>
-                      <strong className={remaining < 0 ? "neg" : undefined}>{formatNumber(remaining)}</strong>
+                      <span className="stat-label">Remaining</span>
+                      <strong className={`order-wise-stat-value${remaining < 0 ? " count-negative" : ""}`}>
+                        {formatNumber(remaining)}
+                      </strong>
                     </div>
                   </div>
                 </article>
@@ -89,6 +107,6 @@ export default async function DashboardPage() {
         )}
       </section>
       <PacksChart points={packs} />
-    </>
+    </div>
   );
 }

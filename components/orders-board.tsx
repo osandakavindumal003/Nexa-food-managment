@@ -61,53 +61,53 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
   ]);
 
   return (
-    <>
-      <div className="page-head">
-        <div>
-          <p className="orders-kicker">Orders</p>
-          <h1>Orders</h1>
+    <div className="page-stack">
+      <div className="page-header page-head">
+        <div className="page-header-copy">
+          <p className="page-kicker">Orders</p>
+          <h1 className="page-title">Orders</h1>
         </div>
-        <div className="orders-head-actions">
-        <ExportDialog
-          tables={[
-            {
-              title: "Orders",
-              columns: ["Status", "Name", "Code", "Lines", "Complete", "Dispatch", "MOQ", "Produced", "Remaining"],
-              rows: exportRows,
-            },
-          ]}
-        />
-        <button className="btn" type="button" onClick={() => setEditing("new")}>
-          New order
-        </button>
+        <div className="page-header-actions orders-head-actions">
+          <ExportDialog
+            tables={[
+              {
+                title: "Orders",
+                columns: ["Status", "Name", "Code", "Lines", "Complete", "Dispatch", "MOQ", "Produced", "Remaining"],
+                rows: exportRows,
+              },
+            ]}
+          />
+          <button className="btn" type="button" onClick={() => setEditing("new")}>
+            New order
+          </button>
         </div>
       </div>
       <section className="grid-stats">
-        <article className="card stat-card">
+        <article className="stat-tile">
           <div className="stat-label">Orders</div>
           <div className="stat-value">{formatNumber(visible.length)}</div>
         </article>
-        <article className="card stat-card">
+        <article className="stat-tile">
           <div className="stat-label">MOQ</div>
           <div className="stat-value">{formatNumber(totals.moq)}</div>
         </article>
-        <article className="card stat-card">
+        <article className="stat-tile">
           <div className="stat-label">Produced</div>
           <div className="stat-value">{formatNumber(totals.produced)}</div>
         </article>
-        <article className="card stat-card">
+        <article className="stat-tile">
           <div className="stat-label">Complete</div>
           <div className="stat-value">{formatPct(totals.moq ? totals.produced / totals.moq : 0)}</div>
         </article>
       </section>
-      <div className="order-filters" role="tablist" aria-label="Order status">
+      <div className="seg-group order-filters" role="tablist" aria-label="Order status">
         {filters.map((item) => (
           <button
             key={item.id}
             type="button"
             role="tab"
             aria-selected={filter === item.id}
-            className={filter === item.id ? "active" : undefined}
+            className={`tab-pill${filter === item.id ? " is-active active" : ""}`}
             onClick={() => setFilter(item.id)}
           >
             {item.label}
@@ -115,51 +115,63 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
         ))}
       </div>
       {visible.length === 0 ? (
-        <div className="empty-card">No orders yet.</div>
+        <div className="empty-state">No orders yet.</div>
       ) : (
-        <section className="order-cards">
+        <section className="order-wise-grid order-cards">
           {visible.map((order) => {
             const due = countdown(order.dispatchOn);
             const width = Math.max(0, Math.min(order.percentage, 1)) * 100;
             return (
-              <article className="card order-tile" key={order.id}>
-                <div className="order-tile-top">
-                  <span className={`status-pill ${order.status}`}>{order.status}</span>
-                  <span className="complete-pill">
-                    <small>Complete</small>
-                    <strong>{formatPct(order.percentage)}</strong>
-                  </span>
+              <article className="order-wise-card order-tile" key={order.id}>
+                <div className="order-wise-card-top order-tile-top">
+                  <span className={`status-pill chip ${order.status}`}>{order.status}</span>
+                  <p className="order-wise-complete complete-pill">
+                    {formatPct(order.percentage)}
+                    <span>Complete</span>
+                  </p>
                 </div>
-                <h3>{order.title}</h3>
-                <p className="muted">
-                  {order.code} · {order.lineItems} line items
-                </p>
+                <div>
+                  <h3 className="order-wise-name">{order.title}</h3>
+                  <p className="order-wise-meta">
+                    {order.code} · {order.lineItems} line items
+                  </p>
+                </div>
                 <div className="order-progress" aria-hidden="true">
                   <span style={{ width: `${width}%` }} />
                 </div>
-                <div className={`dispatch-box${due?.overdue ? " overdue" : ""}`}>
+                <div className={`order-wise-dispatch dispatch-box${due?.overdue ? " is-overdue overdue" : due ? " is-ok" : ""}`}>
                   <div>
-                    <span className="dispatch-label">Dispatch date</span>
-                    <strong>{order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}</strong>
+                    <p className="order-wise-dispatch-label">Dispatch date</p>
+                    <p className="order-wise-dispatch-value">
+                      {order.dispatchOn ? formatDate(order.dispatchOn) : "No dispatch date"}
+                    </p>
                   </div>
                   {due ? (
-                    <div>
-                      {due.days} days {due.hours} hours {due.overdue ? "overdue" : "left"}
-                    </div>
+                    <p className="order-wise-countdown">
+                      <span className="order-wise-count-unit">
+                        <span className="order-wise-count-value">{due.days}</span>
+                        <span className="order-wise-count-label">Days</span>
+                      </span>
+                      <span className="order-wise-count-unit">
+                        <span className="order-wise-count-value">{due.hours}</span>
+                        <span className="order-wise-count-label">Hours</span>
+                      </span>
+                      <span className="order-wise-count-suffix">{due.overdue ? "overdue" : "left"}</span>
+                    </p>
                   ) : null}
                 </div>
-                <div className="order-metrics">
+                <div className="order-wise-stats order-metrics">
                   <div>
-                    <span>MOQ</span>
-                    <strong>{formatNumber(order.moq)}</strong>
+                    <span className="stat-label">MOQ</span>
+                    <strong className="order-wise-stat-value">{formatNumber(order.moq)}</strong>
                   </div>
                   <div>
-                    <span>Produced</span>
-                    <strong>{formatNumber(order.produced)}</strong>
+                    <span className="stat-label">Produced</span>
+                    <strong className="order-wise-stat-value">{formatNumber(order.produced)}</strong>
                   </div>
                   <div>
-                    <span>Remaining</span>
-                    <strong className={order.remaining < 0 ? "neg" : undefined}>
+                    <span className="stat-label">Remaining</span>
+                    <strong className={`order-wise-stat-value${order.remaining < 0 ? " count-negative" : ""}`}>
                       {formatNumber(order.remaining)}
                     </strong>
                   </div>
@@ -218,6 +230,6 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
           </form>
         </Modal>
       ) : null}
-    </>
+    </div>
   );
 }

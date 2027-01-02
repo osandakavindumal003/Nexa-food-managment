@@ -1,10 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  BrandMark,
   BuyMaterialsIcon,
   DashboardIcon,
   DispatchIcon,
@@ -76,6 +76,18 @@ const links = [
   },
 ];
 
+function BrandLogo({ size }: { size: number }) {
+  return (
+    <Image
+      src="/nexa-food-logo.jpg"
+      alt=""
+      width={size}
+      height={size}
+      className="brand-logo"
+    />
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -118,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         return;
       }
       if (event.key !== "Tab") return;
-      const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>("a");
+      const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>("a, button");
       if (!focusable?.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
@@ -130,9 +142,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         first.focus();
       }
     };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
   }, [open, mobile]);
@@ -143,78 +158,87 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className={`shell${open ? " nav-open" : ""}`}>
-      <a className="skip-link" href="#content">
+    <div className={`app-shell shell${open ? " nav-open" : ""}`}>
+      <a className="skip-link" href="#main-content">
         Skip to content
       </a>
+      <header className="mobile-topbar topbar">
+        <button
+          ref={menuButtonRef}
+          className="menu-toggle"
+          type="button"
+          aria-expanded={open}
+          aria-label="Open menu"
+          onClick={() => setOpen(true)}
+        >
+          <span className="sr-only">Menu</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+        <Link href="/" className="topbar-brand">
+          <BrandLogo size={36} />
+          Nexa Food
+        </Link>
+        <div className="topbar-spacer" aria-hidden="true" />
+      </header>
       <button
         className="nav-backdrop"
         type="button"
-        aria-label="Close menu"
+        aria-label="Close menu overlay"
         onClick={() => setOpen(false)}
       />
       <aside
         ref={sidebarRef}
-        className="sidebar"
+        className="sidebar-rail sidebar"
         aria-hidden={drawerHidden}
         inert={drawerHidden}
         role={mobile && open ? "dialog" : undefined}
         aria-modal={mobile && open ? true : undefined}
         aria-label={mobile && open ? "Menu" : undefined}
       >
-        <div className="brand">
-          <BrandMark />
-          <p className="brand-name">Nexa Food</p>
+        <div className="sidebar-brand brand">
+          <Link href="/" className="brand-link">
+            <BrandLogo size={40} />
+            <span className="brand-name">Nexa Food</span>
+          </Link>
+          <button
+            className="drawer-close"
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setOpen(false)}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
         </div>
-        <div className="menu-label">Menu</div>
-        <nav className="nav">
-          {visibleLinks.map((link) => {
-            const Icon = link.icon;
-            const active = link.match(pathname);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={active ? "active" : undefined}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                <Icon className="nav-icon" />
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="sidebar-nav nav" aria-label="Primary">
+          <p className="sidebar-nav-label menu-label">Menu</p>
+          <ul>
+            {visibleLinks.map((link) => {
+              const Icon = link.icon;
+              const active = link.match(pathname);
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={`sidebar-link${active ? " is-active active" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Icon className="nav-icon" />
+                    <span>{link.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
         <p className="sidebar-foot">Production floor · Linked orders</p>
       </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <button
-            ref={menuButtonRef}
-            className="menu-toggle"
-            type="button"
-            aria-expanded={open}
-            aria-label="Open menu"
-            onClick={() =>
-              setOpen((value) => {
-                const next = !value;
-                if (next) {
-                  window.setTimeout(() => {
-                    sidebarRef.current?.querySelector("a")?.focus();
-                  }, 40);
-                }
-                return next;
-              })
-            }
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M4 7h16M4 12h16M4 17h16" />
-            </svg>
-          </button>
-          <BrandMark />
-          <p className="topbar-title">Nexa Food</p>
-        </header>
-        <main className="main" id="content" inert={mobile && open}>
+      <div className="app-shell-main workspace">
+        <main className="app-main main" id="main-content" inert={mobile && open}>
           {children}
         </main>
       </div>
