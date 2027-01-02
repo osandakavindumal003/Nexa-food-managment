@@ -7,7 +7,7 @@ import { ExportDialog } from "@/components/export-dialog";
 import { Metrics } from "@/components/metrics";
 import { Modal } from "@/components/modal";
 import { formatDate, formatKg, formatNumber } from "@/lib/format";
-import type { OrderRecord, ProductionEntry } from "@/lib/types";
+import type { OrderLine, OrderRecord, ProductionEntry } from "@/lib/types";
 
 type ProductOption = {
   orderType: string;
@@ -35,10 +35,12 @@ export function ProductionLog({
   rows,
   orders,
   products,
+  lines,
 }: {
   rows: ProductionEntry[];
   orders: OrderRecord[];
   products: ProductOption[];
+  lines: OrderLine[];
 }) {
   const [orderType, setOrderType] = useState("");
   const [productName, setProductName] = useState("");
@@ -47,7 +49,7 @@ export function ProductionLog({
   const [rawKg, setRawKg] = useState("");
   const [editing, setEditing] = useState<ProductionEntry | null>(null);
   const [dateFilter, setDateFilter] = useState("");
-  const [hidden, setHidden] = useState<string[]>([]);
+  const [hidden, setHidden] = useState<string[]>(["On/Off"]);
   const [columnsOpen, setColumnsOpen] = useState(false);
 
   const filteredProducts = products.filter((product) => product.orderType === orderType);
@@ -63,13 +65,25 @@ export function ProductionLog({
 
   const totals = visibleRows.reduce(
     (acc, row) => {
+      acc.withLabel += row.withLabel;
+      acc.withoutLabel += row.withoutLabel;
       acc.packs += row.totalCount;
+      acc.raw += row.rawMaterialsKg ?? 0;
       acc.kg += row.productionKg ?? 0;
       acc.wastage += row.wastageKg ?? 0;
       return acc;
     },
-    { packs: 0, kg: 0, wastage: 0 },
+    { withLabel: 0, withoutLabel: 0, packs: 0, raw: 0, kg: 0, wastage: 0 },
   );
+
+  function lineFor(row: ProductionEntry) {
+    return lines.find(
+      (line) =>
+        line.orderType === row.orderType &&
+        line.productName === row.productName &&
+        (line.packSizeG ?? null) === (row.packSizeG ?? null),
+    );
+  }
 
   function startEdit(row: ProductionEntry) {
     setEditing(row);
@@ -110,9 +124,9 @@ export function ProductionLog({
               rows: visibleRows.map((row) => [
                 row.producedOn,
                 orders.find((order) => order.id === row.orderType)?.name ?? row.orderType,
-                row.id,
+                lineFor(row)?.sku ?? row.id,
                 row.productName,
-                row.packSizeG ?? "",
+                lineFor(row)?.packSizeLabel ?? row.packSizeG ?? "",
                 row.withLabel,
                 row.withoutLabel,
                 row.totalCount,
@@ -277,9 +291,9 @@ export function ProductionLog({
                 {show("Order type") ? (
                   <td>{orders.find((order) => order.id === row.orderType)?.name ?? row.orderType}</td>
                 ) : null}
-                {show("ID") ? <td>{row.id}</td> : null}
+                {show("ID") ? <td>{lineFor(row)?.sku ?? "—"}</td> : null}
                 {show("Product") ? <td>{row.productName}</td> : null}
-                {show("Pack") ? <td>{row.packSizeG ?? "—"}</td> : null}
+                {show("Pack") ? <td>{lineFor(row)?.packSizeLabel ?? "—"}</td> : null}
                 {show("With") ? <td className="num">{formatNumber(row.withLabel)}</td> : null}
                 {show("Without") ? <td className="num">{formatNumber(row.withoutLabel)}</td> : null}
                 {show("Total") ? <td className="num">{formatNumber(row.totalCount)}</td> : null}
@@ -303,6 +317,27 @@ export function ProductionLog({
                 </td>
               </tr>
             ))}
+            <tr className="total">
+              {show("Date") ? <td>Total</td> : null}
+              {show("Order type") ? <td></td> : null}
+              {show("ID") ? <td></td> : null}
+              {show("Product") ? <td></td> : null}
+              {show("Pack") ? <td></td> : null}
+              {show("With") ? <td className="num">{formatNumber(totals.withLabel)}</td> : null}
+              {show("Without") ? <td className="num">{formatNumber(totals.withoutLabel)}</td> : null}
+              {show("Total") ? <td className="num">{formatNumber(totals.packs)}</td> : null}
+              {show("On/Off") ? <td></td> : null}
+              {show("Raw kg") ? <td className="num">{formatKg(totals.raw)}</td> : null}
+              {show("Prod kg") ? <td className="num">{formatKg(totals.kg)}</td> : null}
+              {show("Wastage kg") ? (
+                <td className="num">
+                  {formatKg(totals.wastage)}
+                  {totals.raw ? ` · ${formatNumber((totals.wastage / totals.raw) * 100, 1)}% wastage` : ""}
+                </td>
+              ) : null}
+              <td></td>
+              <td></td>
+            </tr>
           </tbody>
         </table>
       </div>

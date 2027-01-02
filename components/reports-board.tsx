@@ -6,7 +6,7 @@ import { ExportDialog } from "@/components/export-dialog";
 import { Metrics } from "@/components/metrics";
 import { Modal } from "@/components/modal";
 import { PacksChart } from "@/components/packs-chart";
-import { formatDate, formatNumber, formatPct, formatRs } from "@/lib/format";
+import { formatDate, formatNumber, formatPaid, formatPct, formatRs } from "@/lib/format";
 import type { OrderLine, OrderRecord, ProductionEntry } from "@/lib/types";
 
 export function ReportsBoard({
@@ -41,7 +41,7 @@ export function ReportsBoard({
               title: "Reports",
               columns: ["ID", "Product", "Pack size", "MOQ", "Production", "Remaining", "%", "Paid (Rs)"],
               rows: lines.map((row) => [
-                row.id,
+                row.sku,
                 row.productName,
                 row.packSizeLabel ?? "",
                 row.moq,
@@ -106,7 +106,7 @@ export function ReportsBoard({
                     <tbody>
                       {rows.map((row) => (
                         <tr key={row.id}>
-                          <td>{row.id}</td>
+                          <td>{row.sku}</td>
                           <td>{row.productName}</td>
                           <td>{row.packSizeLabel ?? "—"}</td>
                           <td className="num">{formatNumber(row.moq)}</td>
@@ -115,7 +115,7 @@ export function ReportsBoard({
                           <td className="num">{formatPct(row.percentage)}</td>
                           <td>
                             <button className="btn secondary" type="button" onClick={() => setPaying(row)}>
-                              {formatRs(row.paidRs)}
+                              {formatPaid(row.paidRs)}
                             </button>
                           </td>
                         </tr>
@@ -126,7 +126,7 @@ export function ReportsBoard({
                         <td className="num">{formatNumber(orderProduced)}</td>
                         <td className="num">{formatNumber(orderMoq - orderProduced)}</td>
                         <td className="num">{formatPct(orderMoq ? orderProduced / orderMoq : 0)}</td>
-                        <td>{formatRs(paid)}</td>
+                        <td>{formatPaid(paid)}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -143,7 +143,7 @@ export function ReportsBoard({
                     <td className="num">{formatNumber(moq)}</td>
                     <td className="num">{formatNumber(produced)}</td>
                     <td className="num">{formatNumber(moq - produced)}</td>
-                    <td>{formatRs(lines.reduce((sum, row) => sum + row.paidRs, 0))}</td>
+                    <td>{formatPaid(lines.reduce((sum, row) => sum + row.paidRs, 0))}</td>
                   </tr>
                 </tbody>
               </table>
@@ -156,7 +156,7 @@ export function ReportsBoard({
           <Metrics
             items={[
               { label: "Orders", value: formatNumber(orders.length) },
-              { label: "Dates", value: formatNumber(dates.length) },
+              { label: "Dates", value: formatNumber(orders.reduce((sum, order) => sum + new Set(production.filter((entry) => entry.orderType === order.id).map((entry) => entry.producedOn)).size, 0)) },
               { label: "Products", value: formatNumber(lines.length) },
               { label: "Packs", value: formatNumber(production.reduce((sum, row) => sum + row.totalCount, 0)) },
             ]}
@@ -181,28 +181,63 @@ export function ReportsBoard({
                               <span>{product.productName}</span>
                             </th>
                           ))}
+                          <th>Total</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {dates.map((date) => (
-                          <tr key={date}>
-                            <td>{formatDate(date)}</td>
-                            {products.map((product) => {
-                              const count = production
+                        {dates
+                          .filter((date) =>
+                            production.some(
+                              (entry) => entry.producedOn === date && entry.orderType === order.id,
+                            ),
+                          )
+                          .reverse()
+                          .map((date) => {
+                            const counts = products.map((product) =>
+                              production
                                 .filter(
                                   (entry) =>
                                     entry.producedOn === date &&
+                                    entry.orderType === order.id &&
                                     entry.productName === product.productName,
                                 )
-                                .reduce((sum, entry) => sum + entry.totalCount, 0);
-                              return (
-                                <td key={product.id} className="num">
-                                  {count ? formatNumber(count) : ""}
-                                </td>
-                              );
-                            })}
-                          </tr>
-                        ))}
+                                .reduce((sum, entry) => sum + entry.totalCount, 0),
+                            );
+                            const dayTotal = counts.reduce((sum, count) => sum + count, 0);
+                            return (
+                              <tr key={date}>
+                                <td>{formatDate(date)}</td>
+                                {counts.map((count, index) => (
+                                  <td key={products[index].id} className="num">
+                                    {count ? formatNumber(count) : ""}
+                                  </td>
+                                ))}
+                                <td className="num">{formatNumber(dayTotal)}</td>
+                              </tr>
+                            );
+                          })}
+                        <tr className="total">
+                          <td>Production</td>
+                          {products.map((product) => (
+                            <td key={product.id} className="num">
+                              {formatNumber(product.production)}
+                            </td>
+                          ))}
+                          <td className="num">
+                            {formatNumber(products.reduce((sum, product) => sum + product.production, 0))}
+                          </td>
+                        </tr>
+                        <tr className="total">
+                          <td>Remaining</td>
+                          {products.map((product) => (
+                            <td key={product.id} className={`num${product.remaining < 0 ? " neg" : ""}`}>
+                              {formatNumber(product.remaining)}
+                            </td>
+                          ))}
+                          <td className="num">
+                            {formatNumber(products.reduce((sum, product) => sum + product.remaining, 0))}
+                          </td>
+                        </tr>
                       </tbody>
                     </table>
                   </div>
@@ -212,11 +247,30 @@ export function ReportsBoard({
           )}
         </>
       ) : null}
-      {tab === "packs" ? <PacksChart points={packs} /> : null}
+      {tab === "packs" ? (
+        <>
+          <Metrics
+            items={[
+              { label: "Entries", value: formatNumber(production.length) },
+              { label: "Prod days", value: formatNumber(dates.length) },
+              { label: "Packs", value: formatNumber(production.reduce((sum, row) => sum + row.totalCount, 0)) },
+              {
+                label: "Avg / day",
+                value: formatNumber(
+                  dates.length
+                    ? production.reduce((sum, row) => sum + row.totalCount, 0) / dates.length
+                    : 0,
+                ),
+              },
+            ]}
+          />
+          <PacksChart points={packs} />
+        </>
+      ) : null}
       {paying ? (
         <Modal title="Payment clear" onClose={() => setPaying(null)}>
           <p>
-            {orderName(paying.orderType)} · ID {paying.id} · {paying.productName}
+            {orderName(paying.orderType)} · {paying.sku} · {paying.productName}
           </p>
           <p>Current paid amount {formatRs(paying.paidRs)}</p>
           <form action={savePaid} className="form-grid">

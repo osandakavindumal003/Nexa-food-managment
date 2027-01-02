@@ -23,15 +23,15 @@ export type OrderCard = {
 };
 
 const filters: { id: "all" | OrderStatus; label: string }[] = [
-  { id: "all", label: "All" },
   { id: "operating", label: "Operating" },
+  { id: "all", label: "All" },
   { id: "planned", label: "Planned" },
   { id: "completed", label: "Completed" },
   { id: "cancelled", label: "Cancelled" },
 ];
 
 export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
-  const [filter, setFilter] = useState<"all" | OrderStatus>("all");
+  const [filter, setFilter] = useState<"all" | OrderStatus>("operating");
   const [editing, setEditing] = useState<OrderCard | "new" | null>(null);
 
   const visible = useMemo(
@@ -115,7 +115,9 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
         ))}
       </div>
       {visible.length === 0 ? (
-        <div className="empty-state">No orders yet.</div>
+        <div className="empty-state">
+          {filter === "all" ? "No orders yet." : `No ${filters.find((item) => item.id === filter)?.label} orders.`}
+        </div>
       ) : (
         <section className="order-wise-grid order-cards">
           {visible.map((order) => {
@@ -150,7 +152,7 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
                     <p className="order-wise-countdown">
                       <span className="order-wise-count-unit">
                         <span className="order-wise-count-value">{due.days}</span>
-                        <span className="order-wise-count-label">Days</span>
+                        <span className="order-wise-count-label">{due.days === 1 ? "Day" : "Days"}</span>
                       </span>
                       <span className="order-wise-count-unit">
                         <span className="order-wise-count-value">{due.hours}</span>
@@ -209,7 +211,7 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
             </div>
             <div className="field">
               <label>Status</label>
-              <select name="status" defaultValue={editing === "new" ? "planned" : editing.status}>
+              <select name="status" defaultValue={editing === "new" ? "operating" : editing.status}>
                 <option value="planned">Planned</option>
                 <option value="operating">Operating</option>
                 <option value="completed">Completed</option>
@@ -224,9 +226,14 @@ export function OrdersBoard({ orders }: { orders: OrderCard[] }) {
                 defaultValue={editing === "new" ? "" : editing.dispatchOn ?? ""}
               />
             </div>
-            <button className="btn" type="submit">
-              Save order
-            </button>
+            <div className="row-actions">
+              <button className="btn" type="submit">
+                {editing === "new" ? "Create order" : "Save order"}
+              </button>
+              <button className="btn secondary" type="button" onClick={() => setEditing(null)}>
+                Cancel
+              </button>
+            </div>
           </form>
         </Modal>
       ) : null}

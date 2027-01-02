@@ -61,12 +61,14 @@ function samePack(a: number | null, b: number | null): boolean {
 
 function producedFor(
   entries: ProductionEntry[],
+  orderType: string,
   productName: string,
   packSizeG: number | null,
 ): number {
   return entries
     .filter(
       (entry) =>
+        entry.orderType === orderType &&
         trimName(entry.productName) === trimName(productName) &&
         samePack(entry.packSizeG, packSizeG),
     )
@@ -143,15 +145,18 @@ export async function getOrderLines(orderType?: OrderType): Promise<OrderLine[]>
          from order_lines
          order by order_type, sort_order, id`,
       );
-  const production = await getProductionEntries();
+  const [production, orders] = await Promise.all([getProductionEntries(), getOrders()]);
+  const codeById = new Map(orders.map((order) => [order.id, order.code]));
   return rows.map((row) => {
     const packsPerCarton = num(row.packs_per_carton);
     const cartons = num(row.cartons);
     const quantity = moq(cartons, packsPerCarton);
     const packSizeG = row.pack_size_g == null ? null : num(row.pack_size_g);
-    const produced = producedFor(production, row.product_name, packSizeG);
+    const produced = producedFor(production, row.order_type, row.product_name, packSizeG);
+    const sortOrder = num(row.sort_order);
     return {
       id: row.id,
+      sku: `${codeById.get(row.order_type) ?? ""}-${String(sortOrder).padStart(3, "0")}`,
       orderType: row.order_type,
       productName: row.product_name,
       packSizeLabel: row.pack_size_label,
@@ -392,8 +397,9 @@ export async function getHistory(): Promise<import("@/lib/types").HistoryRow[]> 
     status: string;
     loading_seconds: number;
     created_at: string | Date;
+    snapshot: unknown;
   }>(
-    `select id, order_id, order_name, dispatch_on, status, loading_seconds, created_at
+    `select id, order_id, order_name, dispatch_on, status, loading_seconds, created_at, snapshot
      from order_history
      order by id desc`,
   );
@@ -405,6 +411,7 @@ export async function getHistory(): Promise<import("@/lib/types").HistoryRow[]> 
     status: row.status,
     loadingSeconds: num(row.loading_seconds),
     createdAt: String(row.created_at),
+    snapshot: row.snapshot,
   }));
 }
 

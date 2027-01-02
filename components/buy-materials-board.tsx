@@ -5,7 +5,7 @@ import { deletePurchase, savePurchase } from "@/app/actions";
 import { ConfirmForm } from "@/components/confirm-form";
 import { ExportDialog } from "@/components/export-dialog";
 import { Metrics } from "@/components/metrics";
-import { formatDate, formatNumber, formatRs } from "@/lib/format";
+import { formatDate, formatNumber, formatRs, todayColombo } from "@/lib/format";
 import type { OrderRecord, Purchase } from "@/lib/types";
 
 export function BuyMaterialsBoard({
@@ -21,11 +21,12 @@ export function BuyMaterialsBoard({
   const [summary, setSummary] = useState<"products" | "order" | "supplier">("products");
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<Purchase | null>(null);
+  const [orderFilter, setOrderFilter] = useState("all");
+  const visiblePurchases = purchases.filter((row) => orderFilter === "all" || row.orderId === orderFilter);
 
   const bought = purchases.reduce((sum, row) => sum + row.quantity, 0);
   const spend = purchases.reduce((sum, row) => sum + row.quantity * row.unitCost, 0);
   const transport = purchases.reduce((sum, row) => sum + row.transport, 0);
-  const unit = purchases.find((row) => row.unit)?.unit;
 
   const groups = useMemo(() => {
     const map = new Map<string, Purchase[]>();
@@ -84,18 +85,18 @@ export function BuyMaterialsBoard({
           <Metrics
             items={[
               { label: "Purchases", value: formatNumber(purchases.length) },
-              { label: "Bought", value: `${formatNumber(bought, 2)}${unit ? ` ${unit}` : ""}` },
+              { label: "Bought kg", value: `${formatNumber(bought)} kg` },
               { label: "Spend", value: formatRs(spend) },
               { label: "Transport", value: formatRs(transport) },
             ]}
           />
           <form action={savePurchase} className="card form-card">
-            <h2>{editing ? "Edit purchase" : "Add purchase"}</h2>
+            {editing ? <h2>Edit purchase</h2> : null}
             {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
             <div className="form-grid">
               <div className="field">
                 <label>Date</label>
-                <input name="purchasedOn" type="date" required defaultValue={editing?.purchasedOn ?? ""} key={editing?.id ?? "new"} />
+                <input name="purchasedOn" type="date" required defaultValue={editing?.purchasedOn ?? todayColombo()} key={editing?.id ?? "new"} />
               </div>
               <div className="field">
                 <label>Order</label>
@@ -109,9 +110,9 @@ export function BuyMaterialsBoard({
                 </select>
               </div>
               <div className="field">
-                <label>Product</label>
+                <label>Product (optional)</label>
                 <select name="productName" defaultValue={editing?.productName ?? ""}>
-                  <option value="">Optional</option>
+                  <option value="">No product link</option>
                   {products.map((product) => (
                     <option key={product} value={product}>
                       {product}
@@ -125,23 +126,31 @@ export function BuyMaterialsBoard({
               </div>
               <div className="field">
                 <label>Quantity</label>
-                <input name="quantity" type="number" step="0.01" defaultValue={editing?.quantity ?? 0} />
+                <div className="qty-unit">
+                  <input name="quantity" type="number" step="0.01" defaultValue={editing?.quantity ?? ""} />
+                  <select name="unit" defaultValue={editing?.unit ?? "kg"}>
+                    <option value="kg">kg</option>
+                    <option value="g">g</option>
+                    <option value="pcs">pcs</option>
+                  </select>
+                </div>
               </div>
               <div className="field">
                 <label>Unit cost (Rs)</label>
-                <input name="unitCost" type="number" step="0.01" defaultValue={editing?.unitCost ?? 0} />
+                <input name="unitCost" type="number" step="0.01" placeholder="Optional" defaultValue={editing?.unitCost ?? ""} />
               </div>
               <div className="field">
                 <label>Transport (Rs)</label>
-                <input name="transport" type="number" step="0.01" defaultValue={editing?.transport ?? 0} />
+                <input name="transport" type="number" step="0.01" placeholder="Optional" defaultValue={editing?.transport ?? ""} />
               </div>
               <div className="field">
                 <label>Total cost</label>
-                <input readOnly value={editing ? editing.totalCost : "Calculated on save"} />
+                <input readOnly value={editing ? formatRs(editing.totalCost) : "qty × unit"} />
               </div>
               <div className="field">
                 <label>Payment status</label>
-                <select name="paymentStatus" defaultValue={editing?.paymentStatus ?? "Cash"}>
+                <select name="paymentStatus" defaultValue={editing?.paymentStatus ?? ""} required>
+                  <option value="">Select…</option>
                   <option>Cash</option>
                   <option>Bank transfer</option>
                   <option>Cheque</option>
@@ -150,25 +159,36 @@ export function BuyMaterialsBoard({
               </div>
               <div className="field">
                 <label>Supplier</label>
-                <input name="supplier" defaultValue={editing?.supplier ?? ""} />
+                <input name="supplier" placeholder="Free text" defaultValue={editing?.supplier ?? ""} />
               </div>
               <div className="field">
                 <label>Reference</label>
-                <input name="reference" defaultValue={editing?.reference ?? ""} />
+                <input name="reference" placeholder="Invoice / note #" defaultValue={editing?.reference ?? ""} />
               </div>
               <div className="field">
                 <label>Notes</label>
                 <input name="notes" defaultValue={editing?.notes ?? ""} />
-              </div>
-              <div className="field">
-                <label>Unit</label>
-                <input name="unit" defaultValue={editing?.unit ?? "kg"} />
               </div>
             </div>
             <button className="btn" type="submit">
               {editing ? "Save purchase" : "Add purchase"}
             </button>
           </form>
+          <div className="order-filters" style={{ marginTop: 16 }}>
+            <button type="button" className={orderFilter === "all" ? "active" : undefined} onClick={() => setOrderFilter("all")}>
+              All orders
+            </button>
+            {orders.map((order) => (
+              <button
+                key={order.id}
+                type="button"
+                className={orderFilter === order.id ? "active" : undefined}
+                onClick={() => setOrderFilter(order.id)}
+              >
+                {order.name}
+              </button>
+            ))}
+          </div>
           <div className="table-wrap" style={{ marginTop: 16 }}>
             <table>
               <thead>
@@ -187,7 +207,12 @@ export function BuyMaterialsBoard({
                 </tr>
               </thead>
               <tbody>
-                {purchases.map((row) => (
+                {visiblePurchases.length === 0 ? (
+                  <tr>
+                    <td colSpan={11}>No material purchases yet. Add one above.</td>
+                  </tr>
+                ) : null}
+                {visiblePurchases.map((row) => (
                   <tr key={row.id}>
                     <td>{formatDate(row.purchasedOn)}</td>
                     <td>{row.material}</td>

@@ -33,11 +33,36 @@ export function formatNumber(value: number, digits = 0): string {
 
 export function formatKg(value: number | null): string {
   if (value == null) return "—";
-  return `${formatNumber(value, 2)} kg`;
+  return `${value.toLocaleString("en-LK", { maximumFractionDigits: 2 })} kg`;
 }
 
 export function formatRs(value: number): string {
-  return `Rs ${formatNumber(value, 0)}`;
+  return `Rs ${formatNumber(value, 2)}`;
+}
+
+export function formatPaid(value: number): string {
+  return value > 0 ? formatRs(value) : "—";
+}
+
+export function todayColombo(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Colombo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function addYears(iso: string, years: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCFullYear(date.getUTCFullYear() + years);
+  return date.toISOString().slice(0, 10);
 }
 
 export function formatPct(value: number): string {
@@ -63,8 +88,10 @@ export function trimName(value: string): string {
 
 export function parsePackGrams(label: string | null): number | null {
   if (!label) return null;
-  const match = label.replace(",", "").match(/(\d+(?:\.\d+)?)\s*g\b/i);
-  return match ? Number(match[1]) : null;
+  const grams = label.replace(",", "").match(/(\d+(?:\.\d+)?)\s*g\b/i);
+  if (grams) return Number(grams[1]);
+  const bare = label.trim().match(/^(\d+(?:\.\d+)?)$/);
+  return bare ? Number(bare[1]) : null;
 }
 
 export function greeting(now = new Date()): string {
