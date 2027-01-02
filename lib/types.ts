@@ -53,6 +53,7 @@ export type OrderLine = {
   packSizeG: number | null;
   packsPerCarton: number;
   cartons: number;
+  cartonSize: string;
   paidRs: number;
   sortOrder: number;
   moq: number;

@@ -638,6 +638,12 @@ a, button {
   filter: none;
 }
 
+.btn:disabled, .btn.secondary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
 .btn.danger:hover { text-decoration: underline; filter: none; }
 
 .form-grid {
@@ -987,11 +993,67 @@ tfoot td, tr.total td, tr.table-foot td {
   white-space: nowrap;
 }
 
+.linkish {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.dispatch-card { margin-top: 1rem; scroll-margin-top: 1rem; }
+.dispatch-card table th, .dispatch-card table td {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+.dispatch-card table td.dispatch-empty {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  white-space: normal;
+}
+.dispatch-card h2 { margin: 0 0 0.85rem; }
+.dispatch-card .toolbar-row h2 { margin: 0; }
+
+.dispatch-load-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+}
+
+.dispatch-fill-head, .dispatch-fill-actions, .dispatch-confirm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.dispatch-fill-head { justify-content: space-between; margin-bottom: 0.75rem; }
+.dispatch-fill-head h2 { margin: 0; }
+.dispatch-fill-actions { align-items: center; }
+.dispatch-confirm-row .field { min-width: 11rem; }
+
+.container-stats p, .container-clock { margin: 0 0 0.7rem; }
+.container-stats span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.container-stats p { font-size: 1.15rem; font-weight: 700; }
+.container-clock .muted { margin: 0; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
 .container-layout {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 160px;
   gap: 1rem;
   align-items: start;
+  margin-top: 1rem;
 }
 
 .container-grid {
@@ -1080,6 +1142,10 @@ tfoot td, tr.total td, tr.table-foot td {
 
 @media (min-width: 768px) {
   .order-wise-grid, .order-cards, .product-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+}
+
+@media (min-width: 900px) {
+  .dispatch-load-grid { grid-template-columns: minmax(12rem, 1.6fr) repeat(4, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1024px) {
