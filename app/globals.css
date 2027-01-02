@@ -497,6 +497,7 @@ a, button {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .order-wise-dispatch-value, .dispatch-box strong {
@@ -708,7 +709,12 @@ th, td {
   vertical-align: middle;
   font-size: 0.78rem;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+td[colspan] {
+  white-space: normal;
 }
 
 tbody tr { border-top: 1px solid color-mix(in oklab, var(--line) 88%, transparent); }
@@ -1112,6 +1118,43 @@ tfoot td, tr.total td, tr.table-foot td {
 
 .menu-row:disabled { cursor: default; opacity: 0.72; }
 
+.menu-row.is-hidden {
+  background: color-mix(in oklab, var(--track) 70%, white);
+  color: var(--muted);
+}
+
+.menu-row-state {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.history-cards { display: none; }
+
+.history-card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+}
+
+.history-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.history-card h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+}
+
+.history-card-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .menu-row-label {
   display: flex;
   align-items: center;
@@ -1228,8 +1271,26 @@ tfoot td, tr.total td, tr.table-foot td {
   .container-layout { grid-template-columns: 1fr; }
 }
 
+@media (max-width: 800px) {
+  .history-table { display: none; }
+  .history-cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+
 @media (max-width: 700px) {
   .column-picks { grid-template-columns: 1fr; }
+  .menu-grid { grid-template-columns: 1fr; }
+  .order-wise-dispatch, .dispatch-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .packs-by-day-value, .packs-by-day-avg-label { display: none; }
+  .packs-by-day-chart.is-wide .packs-by-day-plot,
+  .packs-by-day-chart.is-wide .packs-by-day-axis {
+    min-width: 42rem;
+  }
 }
 
 .dash-hero {
@@ -1264,7 +1325,7 @@ tfoot td, tr.total td, tr.table-foot td {
 
 .packs-by-day-col.is-empty .packs-by-day-bar { height: 0 !important; }
 
-.history-snapshot { padding: 1rem 1.1rem 1.2rem; }
+.history-snapshot { padding: 1rem 1.1rem 1.2rem; scroll-margin-top: 1rem; }
 
 .order-filters {
   flex-wrap: nowrap;

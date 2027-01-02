@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { deleteOrderLine, moveOrderLine, saveOrder, saveOrderLine } from "@/app/actions";
 import { ConfirmForm } from "@/components/confirm-form";
 import { ExportDialog } from "@/components/export-dialog";
@@ -10,8 +10,20 @@ import { Modal } from "@/components/modal";
 import { countdown, formatDate, formatNumber, formatPct } from "@/lib/format";
 import type { OrderLine, OrderRecord } from "@/lib/types";
 
+function subscribeNarrow(onStoreChange: () => void) {
+  const media = window.matchMedia("(max-width: 800px)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function narrowSnapshot() {
+  return window.matchMedia("(max-width: 800px)").matches;
+}
+
 export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLine[] }) {
-  const [view, setView] = useState<"table" | "cards">("table");
+  const narrow = useSyncExternalStore(subscribeNarrow, narrowSnapshot, () => false);
+  const [viewChoice, setViewChoice] = useState<"table" | "cards" | null>(null);
+  const view = viewChoice ?? (narrow ? "cards" : "table");
   const [reorder, setReorder] = useState(false);
   const [editing, setEditing] = useState<OrderLine | "new" | null>(null);
   const [editOrder, setEditOrder] = useState(false);
@@ -78,10 +90,10 @@ export function OrderDetail({ order, rows }: { order: OrderRecord; rows: OrderLi
             Add line
           </button>
           <div className="view-tabs">
-            <button type="button" className={view === "table" ? "active" : undefined} onClick={() => setView("table")}>
+            <button type="button" className={view === "table" ? "active" : undefined} onClick={() => setViewChoice("table")}>
               Table
             </button>
-            <button type="button" className={view === "cards" ? "active" : undefined} onClick={() => setView("cards")}>
+            <button type="button" className={view === "cards" ? "active" : undefined} onClick={() => setViewChoice("cards")}>
               Cards
             </button>
           </div>
